@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e2e34"/>
+      <stop offset="1" stop-color="#16161b"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1aa8ff"/>
+      <stop offset="1" stop-color="#7fe3ff"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff3b4e"/>
+      <stop offset="1" stop-color="#ff8a94"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="100" fill="none" stroke="#530059" stroke-width="8"/>
+
+  <!-- crossed sabers: hilts at the bottom corners, blades crossing at the centre -->
+  <g filter="url(#glow)">
+    <g transform="rotate(-45 256 256)">
+      <rect x="150" y="238" width="310" height="36" rx="18" fill="url(#blue)"/>
+      <rect x="62" y="230" width="96" height="52" rx="12" fill="#c9c9d1"/>
+    </g>
+    <g transform="rotate(45 256 256)">
+      <rect x="52" y="238" width="310" height="36" rx="18" fill="url(#red)"/>
+      <rect x="354" y="230" width="96" height="52" rx="12" fill="#c9c9d1"/>
+    </g>
+  </g>
+
+  <!-- record dot -->
+  <circle cx="256" cy="256" r="74" fill="#16161b"/>
+  <circle cx="256" cy="256" r="74" fill="none" stroke="#fff" stroke-width="9"/>
+  <circle cx="256" cy="256" r="52" fill="#e5283a"/>
+  <ellipse cx="242" cy="238" rx="17" ry="9" fill="#fff" opacity="0.28" transform="rotate(-35 242 238)"/>
+</svg>
