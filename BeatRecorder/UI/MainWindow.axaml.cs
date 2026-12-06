@@ -217,7 +217,8 @@ public partial class MainWindow : Window
 
                     this.ObsDot.Fill = StateBrush(obsRunning);
                     this.ObsDot.Classes.Set("rec", obsRecording);
-                    this.ObsChipText.Text = obsRecording ? "OBS · recording" : obsRunning ? "OBS · connected" : "OBS · offline";
+                    var gsr = this.program.LoadedConfig.Recorder == "gsr";
+                    this.ObsChipText.Text = obsRecording ? (gsr ? "Recording" : "OBS · recording") : obsRunning ? (gsr ? "GPU Screen Recorder · ready" : "OBS · connected") : (gsr ? "GPU Screen Recorder · unavailable" : "OBS · offline");
                     this.BeatSaberDot.Fill = StateBrush(bsRunning);
                     this.BeatSaberChipText.Text = bsRunning ? "Beat Saber · connected" : "Beat Saber · offline";
 

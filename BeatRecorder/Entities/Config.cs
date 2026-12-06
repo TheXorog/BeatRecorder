@@ -78,6 +78,41 @@ internal class Config
     public bool BeatSaberUseLegacyIfAvailable { get; set; } = false;
 
     /// <summary>
+    /// What records the game: `obs`, or `gsr` (GPU Screen Recorder, Linux only)
+    /// </summary>
+    public string Recorder { get; set; } = "obs";
+
+    /// <summary>
+    /// Folder GPU Screen Recorder saves into, empty uses ~/Videos/BeatRecorder
+    /// </summary>
+    public string GsrOutputFolder { get; set; } = "";
+
+    /// <summary>
+    /// What GPU Screen Recorder captures (its -w option): `portal` (asks once which window), `screen`, a monitor name like `DP-1`
+    /// </summary>
+    public string GsrCaptureTarget { get; set; } = "portal";
+
+    /// <summary>
+    /// Audio GPU Screen Recorder records, separated by `;`. Each entry is one -a option, for example `default_output`, `device:name`, `app:Beat Saber.exe` or `default_output|app:firefox` to mix
+    /// </summary>
+    public string GsrAudioSources { get; set; } = "default_output";
+
+    /// <summary>
+    /// Frame rate of GPU Screen Recorder
+    /// </summary>
+    public int GsrFps { get; set; } = 60;
+
+    /// <summary>
+    /// Quality preset of GPU Screen Recorder: medium, high, very_high or ultra
+    /// </summary>
+    public string GsrQuality { get; set; } = "very_high";
+
+    /// <summary>
+    /// Extra command line options for GPU Screen Recorder
+    /// </summary>
+    public string GsrExtraArguments { get; set; } = "";
+
+    /// <summary>
     /// The websocket server to connect to for obs
     /// </summary>
     public string OBSUrl { get; set; } = "127.0.0.1";

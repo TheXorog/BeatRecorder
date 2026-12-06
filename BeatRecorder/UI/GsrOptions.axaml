@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BeatRecorder.UI.GsrOptions">
+  <StackPanel Spacing="6">
+    <TextBlock Text="What to record" Classes="caption" />
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+      <ComboBox x:Name="TargetBox" IsEditable="True" HorizontalAlignment="Stretch" />
+      <Button x:Name="PickButton" Grid.Column="1" Classes="accent" Content="Select Beat Saber…" Click="Pick_Click" />
+    </Grid>
+    <TextBlock x:Name="PickResult" Classes="muted" TextWrapping="Wrap" Text="portal asks which window to record, once. Start Beat Saber first and pick its window. Or type a monitor name, screen." />
+
+    <TextBlock Text="Audio" Classes="caption" Margin="0,6,0,0" />
+    <StackPanel x:Name="AudioList" Spacing="2" />
+    <TextBox x:Name="AudioBox" PlaceholderText="Manual: sources separated by ; (default_output;app:Beat Saber.exe)" />
+
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Frame rate" Classes="caption" />
+        <NumericUpDown x:Name="FpsBox" Minimum="10" Maximum="240" Increment="10" FormatString="0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="4">
+        <TextBlock Text="Quality" Classes="caption" />
+        <ComboBox x:Name="QualityBox" HorizontalAlignment="Stretch" IsEditable="True" />
+      </StackPanel>
+    </Grid>
+
+    <TextBlock Text="Output folder (empty: ~/Videos/BeatRecorder)" Classes="caption" Margin="0,6,0,0" />
+    <TextBox x:Name="FolderBox" />
+    <TextBlock Text="Extra options (manual)" Classes="caption" Margin="0,6,0,0" />
+    <TextBox x:Name="ExtraBox" PlaceholderText="Anything else gpu-screen-recorder takes" />
+
+    <Button Classes="subtle" Content="Refresh lists" Click="Refresh_Click" HorizontalAlignment="Left" Margin="0,6,0,0" />
+  </StackPanel>
+</UserControl>

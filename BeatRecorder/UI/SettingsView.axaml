@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:BeatRecorder.UI"
              x:Class="BeatRecorder.UI.SettingsView">
   <Grid RowDefinitions="Auto,*,Auto" Margin="0,8,0,0">
     <Border x:Name="NoticeCard" Grid.Row="0" Classes="card" IsVisible="False" Margin="0,0,0,8" BorderBrush="{StaticResource RecBrush}">
@@ -18,6 +19,13 @@
               <ComboBoxItem Content="datapuller" />
               <ComboBoxItem Content="beatsaberplus" />
             </ComboBox>
+            <StackPanel x:Name="RecorderPanel" Spacing="4" Margin="0,6,0,0" IsVisible="False">
+              <TextBlock Text="Recorder" Classes="caption" />
+              <ComboBox x:Name="RecorderBox" HorizontalAlignment="Stretch" SelectionChanged="RecorderBox_SelectionChanged">
+                <ComboBoxItem Content="OBS" Tag="obs" />
+                <ComboBoxItem Content="GPU Screen Recorder" Tag="gsr" />
+              </ComboBox>
+            </StackPanel>
             <TextBlock Text="OBS websocket password" Classes="caption" Margin="0,6,0,0" />
             <TextBox x:Name="ObsPasswordBox" PasswordChar="*" />
           </StackPanel>
@@ -62,6 +70,13 @@
           </StackPanel>
         </Border>
 
+        <Border x:Name="GsrCard" Classes="card" IsVisible="False">
+          <StackPanel Spacing="6">
+            <TextBlock Text="GPU Screen Recorder" Classes="heading" />
+            <ui:GsrOptions x:Name="Gsr" />
+          </StackPanel>
+        </Border>
+
         <Border Classes="card">
           <StackPanel Spacing="6">
             <TextBlock Text="Interface" Classes="heading" />
@@ -76,6 +91,8 @@
         <Expander Header="Advanced" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
           <StackPanel Spacing="6" Margin="0,6,0,0">
             <TextBlock Text="Only change these if you know what you're doing." Foreground="{StaticResource RecBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="Log level" Classes="caption" />
+            <ComboBox x:Name="LogLevelBox" HorizontalAlignment="Left" MinWidth="160" />
             <TextBlock Text="Beat Saber IP" Classes="caption" />
             <TextBox x:Name="BeatSaberIpBox" />
             <TextBlock Text="Beat Saber port" Classes="caption" />

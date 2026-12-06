@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:BeatRecorder.UI"
         x:Class="BeatRecorder.UI.WizardWindow"
         Title="BeatRecorder setup"
         Icon="avares://BeatRecorder/Assets/Icon.png"
-        Width="480" Height="470"
+        Width="480" Height="560"
         CanResize="False"
         WindowStartupLocation="CenterOwner">
   <Grid RowDefinitions="Auto,*,Auto" Margin="16">
@@ -17,11 +18,23 @@
         <!-- 1: mod -->
         <StackPanel x:Name="Step1" Spacing="8">
           <TextBlock Text="BeatRecorder watches Beat Saber through a mod and records with OBS. Which mod do you use?" TextWrapping="Wrap" />
-          <ComboBox x:Name="ModBox" HorizontalAlignment="Stretch" SelectionChanged="Mod_Changed">
-            <ComboBoxItem Content="datapuller" />
-            <ComboBoxItem Content="http-status" />
-            <ComboBoxItem Content="beatsaberplus" />
-          </ComboBox>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Mod" Classes="caption" />
+              <ComboBox x:Name="ModBox" HorizontalAlignment="Stretch" SelectionChanged="Mod_Changed">
+                <ComboBoxItem Content="datapuller" />
+                <ComboBoxItem Content="http-status" />
+                <ComboBoxItem Content="beatsaberplus" />
+              </ComboBox>
+            </StackPanel>
+            <StackPanel x:Name="RecorderPanel" Grid.Column="1" Spacing="4" IsVisible="False">
+              <TextBlock Text="Recorder" Classes="caption" />
+              <ComboBox x:Name="RecorderBox" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="OBS" Tag="obs" />
+                <ComboBoxItem Content="GPU Screen Recorder" Tag="gsr" />
+              </ComboBox>
+            </StackPanel>
+          </Grid>
           <TextBlock x:Name="ModHint" Classes="muted" TextWrapping="Wrap" />
         </StackPanel>
 
@@ -48,6 +61,14 @@
           <Button Classes="accent" Content="Test connection" Click="TestObs_Click" HorizontalAlignment="Left" Margin="0,8,0,0" />
           <TextBlock x:Name="ObsResult" TextWrapping="Wrap" />
         </StackPanel>
+
+        <!-- 3: GPU Screen Recorder -->
+        <ScrollViewer x:Name="Step3Gsr" IsVisible="False">
+          <StackPanel Spacing="8" Margin="0,0,10,0">
+            <TextBlock Text="GPU Screen Recorder records Beat Saber directly. Pick the window now, it is remembered." TextWrapping="Wrap" />
+            <ui:GsrOptions x:Name="Gsr" />
+          </StackPanel>
+        </ScrollViewer>
 
         <!-- 4: done -->
         <StackPanel x:Name="Step4" Spacing="8" IsVisible="False">

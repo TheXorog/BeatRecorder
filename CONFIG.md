@@ -16,6 +16,13 @@
     - `beatsaberplus`: `2947`
 - `BeatSaberUseLegacyIfAvailable` - _Whether to use a legacy handler of the selected mod, if supported._
 	- Currently supports: `datapuller`.
+- `Recorder` - _What records the game: `obs` (default) or `gsr` ([GPU Screen Recorder](https://git.dec05eba.com/gpu-screen-recorder/about/), **Linux only**). With `gsr`, the OBS options are ignored and BeatRecorder runs `gpu-screen-recorder` itself._
+- `GsrOutputFolder` - _Where GPU Screen Recorder saves. Empty uses `~/Videos/BeatRecorder`._
+- `GsrCaptureTarget` - _What to capture: `portal` (default, asks once which window and remembers it), `screen`, or a monitor name like `DP-1`._
+- `GsrAudioSources` - _Audio to record, separated by `;`. Each entry is one source: `default_output`, `default_input`, `device:name`, `app:name`, or `a|b` to mix. Default `default_output`._
+- `GsrFps` - _Frame rate. Default 60._
+- `GsrQuality` - _`medium`, `high`, `very_high` or `ultra`. Default `very_high`._
+- `GsrExtraArguments` - _Anything else to pass to `gpu-screen-recorder`._
 - `OBSUrl` - _The ip adress of the host that runs OBS._
     - Note: If OBS runs on a different device, renaming or deleting files will fail.
 - `OBSPort` - _The port of the host that runs OBS._

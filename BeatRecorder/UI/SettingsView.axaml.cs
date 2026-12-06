@@ -112,6 +112,13 @@ public partial class SettingsView : UserControl
         this.loading = true;
         this.ModBox.SelectedIndex = Array.IndexOf(new[] { "http-status", "datapuller", "beatsaberplus" }, this.config.Mod);
         this.ObsPasswordBox.Text = this.config.OBSPassword;
+
+        // GPU Screen Recorder only exists on Linux
+        this.RecorderPanel.IsVisible = OperatingSystem.IsLinux();
+        this.RecorderBox.SelectedIndex = this.config.Recorder == "gsr" && OperatingSystem.IsLinux() ? 1 : 0;
+        this.Gsr.Load(this.config);
+        this.ApplyRecorderState();
+
         this.FileFormatBox.Text = this.config.FileFormat;
         this.StopDelayBox.Value = this.config.StopRecordingDelay;
         this.DeleteShorterBox.Value = this.config.DeleteIfShorterThan;
@@ -131,6 +138,8 @@ public partial class SettingsView : UserControl
         this.MinimizeOnCloseCheck.IsChecked = this.config.DisplayUIMinimizeOnClose;
         this.ScaleBox.Value = (decimal)this.config.DisplayUIScale;
 
+        this.LogLevelBox.ItemsSource = Enum.GetValues<CustomLogLevel>();
+        this.LogLevelBox.SelectedItem = this.config.ConsoleLogLevel;
         this.BeatSaberIpBox.Text = this.config.BeatSaberUrl;
         this.BeatSaberPortBox.Text = this.config.BeatSaberPort;
         this.ObsIpBox.Text = this.config.OBSUrl;
@@ -149,6 +158,31 @@ public partial class SettingsView : UserControl
 
         this.FileFormatBox.Text = text.Insert(at, token);
         this.FileFormatBox.CaretIndex = at + token.Length;
+    }
+
+    private bool UsesGsr => OperatingSystem.IsLinux() && (this.RecorderBox.SelectedItem as ComboBoxItem)?.Tag as string == "gsr";
+
+    /// <summary>
+    /// The OBS only options stay visible but can't be used with GPU Screen Recorder
+    /// </summary>
+    private void ApplyRecorderState()
+    {
+        var obs = !this.UsesGsr;
+
+        this.GsrCard.IsVisible = !obs;
+        this.ObsPasswordBox.IsEnabled = obs;
+        this.ObsIpBox.IsEnabled = obs;
+        this.ObsPortBox.IsEnabled = obs;
+        this.ObsLegacyPortBox.IsEnabled = obs;
+
+        foreach (var control in new Control[] { this.MenuSceneBox, this.MenuScenePick, this.IngameSceneBox, this.IngameScenePick, this.PauseSceneBox, this.PauseScenePick })
+            control.IsEnabled = obs;
+    }
+
+    private void RecorderBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!this.loading)
+            this.ApplyRecorderState();
     }
 
     private void ModBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -172,6 +206,8 @@ public partial class SettingsView : UserControl
     private void Save()
     {
         this.config.Mod = (this.ModBox.SelectedItem as ComboBoxItem)?.Content as string ?? this.config.Mod;
+        this.config.Recorder = this.UsesGsr ? "gsr" : "obs";
+        this.Gsr.Apply(this.config);
         this.config.OBSPassword = this.ObsPasswordBox.Text ?? "";
         this.config.FileFormat = this.FileFormatBox.Text ?? "";
         this.config.StopRecordingDelay = (int)(this.StopDelayBox.Value ?? 0);
@@ -192,6 +228,7 @@ public partial class SettingsView : UserControl
         this.config.DisplayUIMinimizeOnClose = this.MinimizeOnCloseCheck.IsChecked == true;
         this.config.DisplayUIScale = (double)(this.ScaleBox.Value ?? 1m);
 
+        this.config.ConsoleLogLevel = this.LogLevelBox.SelectedItem is CustomLogLevel level ? level : this.config.ConsoleLogLevel;
         this.config.BeatSaberUrl = this.BeatSaberIpBox.Text ?? "";
         this.config.BeatSaberPort = this.BeatSaberPortBox.Text ?? "";
         this.config.OBSUrl = this.ObsIpBox.Text ?? "";

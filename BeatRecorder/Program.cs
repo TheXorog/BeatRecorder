@@ -212,12 +212,23 @@ public class Program
         await Task.Delay(-1);
     }
 
+    // Every start gets a number, so a start that is still retrying notices that settings changed meanwhile
+    private int obsAttempt = 0;
+
     private async Task StartObs()
     {
+        var attempt = Interlocked.Increment(ref this.obsAttempt);
+
+        if (this.LoadedConfig.Recorder == "gsr" && OperatingSystem.IsLinux())
+        {
+            this.ObsClient = GsrHandler.Initialize(this);
+            return;
+        }
+
         HttpClient httpClient = new();
         httpClient.Timeout = TimeSpan.FromSeconds(3);
 
-        async Task<bool> UseModernSocket()
+        async Task<bool?> UseModernSocket()
         {
             try
             {
@@ -240,18 +251,40 @@ public class Program
                 {
                     _logger.LogWarn($"obs-websocket v4 is not available, re-checking..");
                     await Task.Delay(1000);
+
+                    if (attempt != this.obsAttempt)
+                        return null;
+
                     return await UseModernSocket();
                 }
             }
         }
 
-        this.ObsClient = await UseModernSocket() ? ObsHandler.Initialize(this) : LegacyObsHandler.Initialize(this);
+        var modern = await UseModernSocket();
+
+        if (modern is null || attempt != this.obsAttempt)
+        {
+            _logger.LogDebug("OBS connection attempt dropped, the settings changed");
+            return;
+        }
+
+        this.ObsClient = modern.Value ? ObsHandler.Initialize(this) : LegacyObsHandler.Initialize(this);
     }
+
+    // Same idea as obsAttempt: a start that waited for OBS while another one began must not create a second client
+    private int beatSaberAttempt = 0;
 
     private async Task StartBeatSaber()
     {
+        var attempt = Interlocked.Increment(ref this.beatSaberAttempt);
+
         while (this.ObsClient is null)
+        {
             await Task.Delay(100);
+
+            if (attempt != this.beatSaberAttempt)
+                return;
+        }
 
         switch (this.LoadedConfig.Mod)
         {
@@ -316,7 +349,7 @@ public class Program
         else if (!current.DisplaySteamNotifications)
             this.steamNotifications = null;
 
-        var obsChanged = old.OBSUrl != current.OBSUrl || old.OBSPortModern != current.OBSPortModern || old.OBSPortLegacy != current.OBSPortLegacy || old.OBSPassword != current.OBSPassword;
+        var obsChanged = old.Recorder != current.Recorder || old.OBSUrl != current.OBSUrl || old.OBSPortModern != current.OBSPortModern || old.OBSPortLegacy != current.OBSPortLegacy || old.OBSPassword != current.OBSPassword;
         var beatSaberChanged = old.Mod != current.Mod || old.BeatSaberUrl != current.BeatSaberUrl || old.BeatSaberPort != current.BeatSaberPort || old.BeatSaberUseLegacyIfAvailable != current.BeatSaberUseLegacyIfAvailable;
 
         if (!obsChanged && !beatSaberChanged)

@@ -352,3 +352,4 @@ MigrationBackup/
 # Editor files
 .vscode/
 .hidden-items.json
+gsr_portal_token
