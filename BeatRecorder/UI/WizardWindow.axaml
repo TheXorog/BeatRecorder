@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BeatRecorder.UI.WizardWindow"
+        Title="BeatRecorder setup"
+        Icon="avares://BeatRecorder/Assets/Icon.png"
+        Width="480" Height="470"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+    <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,12">
+      <TextBlock x:Name="StepText" Classes="caption" />
+      <TextBlock x:Name="TitleText" FontSize="20" FontWeight="Bold" />
+    </StackPanel>
+
+    <Border Grid.Row="1" Classes="card">
+      <Panel>
+        <!-- 1: mod -->
+        <StackPanel x:Name="Step1" Spacing="8">
+          <TextBlock Text="BeatRecorder watches Beat Saber through a mod and records with OBS. Which mod do you use?" TextWrapping="Wrap" />
+          <ComboBox x:Name="ModBox" HorizontalAlignment="Stretch" SelectionChanged="Mod_Changed">
+            <ComboBoxItem Content="datapuller" />
+            <ComboBoxItem Content="http-status" />
+            <ComboBoxItem Content="beatsaberplus" />
+          </ComboBox>
+          <TextBlock x:Name="ModHint" Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- 2: Beat Saber -->
+        <StackPanel x:Name="Step2" Spacing="6" IsVisible="False">
+          <TextBlock Text="Where does Beat Saber run? Leave 127.0.0.1 if it's this PC." TextWrapping="Wrap" />
+          <TextBlock Text="Address" Classes="caption" Margin="0,6,0,0" />
+          <TextBox x:Name="BeatSaberIpBox" />
+          <TextBlock Text="Port" Classes="caption" />
+          <TextBox x:Name="BeatSaberPortBox" />
+          <Button Classes="accent" Content="Test connection" Click="TestBeatSaber_Click" HorizontalAlignment="Left" Margin="0,8,0,0" />
+          <TextBlock x:Name="BeatSaberResult" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- 3: OBS -->
+        <StackPanel x:Name="Step3" Spacing="6" IsVisible="False">
+          <TextBlock Text="OBS needs its websocket server on (Tools > WebSocket Server Settings)." TextWrapping="Wrap" />
+          <TextBlock Text="Address" Classes="caption" Margin="0,6,0,0" />
+          <TextBox x:Name="ObsIpBox" />
+          <TextBlock Text="Port" Classes="caption" />
+          <TextBox x:Name="ObsPortBox" />
+          <TextBlock Text="Password (empty if you have none)" Classes="caption" />
+          <TextBox x:Name="ObsPasswordBox" PasswordChar="*" />
+          <Button Classes="accent" Content="Test connection" Click="TestObs_Click" HorizontalAlignment="Left" Margin="0,8,0,0" />
+          <TextBlock x:Name="ObsResult" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- 4: done -->
+        <StackPanel x:Name="Step4" Spacing="8" IsVisible="False">
+          <TextBlock x:Name="Summary" TextWrapping="Wrap" />
+          <TextBlock Text="Recording rules, file names and scenes are under Settings." Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
+      </Panel>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,12,0,0">
+      <Button Grid.Column="0" Classes="subtle" Content="Skip" Click="Skip_Click" />
+      <Button x:Name="BackButton" Grid.Column="2" Classes="subtle" Content="Back" Click="Back_Click" />
+      <Button x:Name="NextButton" Grid.Column="3" Classes="accent" Content="Next" Click="Next_Click" MinWidth="90" />
+    </Grid>
+  </Grid>
+</Window>

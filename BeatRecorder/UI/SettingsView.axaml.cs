@@ -1,10 +1,10 @@
-using BeatRecorder.Entities;
+﻿using BeatRecorder.Entities;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
 namespace BeatRecorder.UI;
 
-public partial class SettingsWindow : Window
+public partial class SettingsView : UserControl
 {
     private static readonly (string Label, string Token)[] Placeholders =
     {
@@ -25,34 +25,21 @@ public partial class SettingsWindow : Window
         ("Raw Score", "<raw-score>"),
     };
 
-    private readonly Program program;
-    private readonly Config config;
-    private bool required;
+    private Program program;
+    private Config config;
     private bool loading = true;
 
-    public SettingsWindow()
+    public SettingsView()
     {
         this.InitializeComponent();
     }
 
-    internal SettingsWindow(Program program, bool required) : this()
+    internal void Initialize(Program program)
     {
         this.program = program;
-        this.required = required;
 
-        // The window edits the file, not the running config, so untouched options survive the save
-        this.config = File.Exists("Settings.json")
-            ? JsonConvert.DeserializeObject<Config>(File.ReadAllText("Settings.json"))
-            : null;
-
-        if (this.config is null)
-        {
-            _logger.LogError("Failed to load settings for the GUI");
-            this.Opened += (_, _) => this.Close();
-            return;
-        }
-
-        this.CancelButton.IsVisible = !required;
+        // The live config, so the view and the running app can't disagree
+        this.config = program.LoadedConfig.Clone();
 
         MenuFlyout menu = new();
         foreach (var (label, token) in Placeholders)
@@ -63,21 +50,66 @@ public partial class SettingsWindow : Window
         }
         this.PlaceholderButton.Flyout = menu;
 
+        this.ConnectScenePicker(this.MenuScenePick, this.MenuSceneBox);
+        this.ConnectScenePicker(this.IngameScenePick, this.IngameSceneBox);
+        this.ConnectScenePicker(this.PauseScenePick, this.PauseSceneBox);
+
         this.Load();
 
-        this.Closing += (_, e) =>
+        // Focus lands on the last control otherwise and scrolls the view down
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => this.Scroller.Offset = default);
+    }
+
+    /// <summary>
+    /// Fills the flyout with the scenes OBS reported each time it opens
+    /// </summary>
+    private void ConnectScenePicker(Button button, TextBox target)
+    {
+        // Built on every click: the flyout's Opening event didn't reliably show a refreshed item list
+        button.Click += (_, _) =>
         {
-            // Closing the window counts as saving while a password is missing
-            if (this.required)
+            MenuFlyout flyout = new();
+            var scenes = this.program.ObsClient?.Scenes ?? Array.Empty<string>();
+
+            if (scenes.Length == 0)
+                flyout.Items.Add(new MenuItem { Header = "Connect to OBS to list scenes", IsEnabled = false });
+
+            foreach (var scene in scenes)
             {
-                e.Cancel = true;
-                this.Save();
+                MenuItem item = new() { Header = scene };
+                item.Click += (_, _) => target.Text = scene;
+                flyout.Items.Add(item);
             }
+
+            MenuItem none = new() { Header = "Don't switch" };
+            none.Click += (_, _) => target.Text = "";
+            flyout.Items.Add(none);
+
+            flyout.ShowAt(button);
         };
+    }
+
+    internal void ShowNotice(string text)
+    {
+        this.Notice.Text = text;
+        this.NoticeCard.IsVisible = !string.IsNullOrWhiteSpace(text);
+    }
+
+    /// <summary>
+    /// Shows the live config again, for when something else (the wizard) changed it
+    /// </summary>
+    internal void Reload()
+    {
+        this.config = this.program.LoadedConfig.Clone();
+        this.Load();
+
+        if (!this.config.OBSPassword.IsNullOrWhiteSpace())
+            this.ShowNotice(null);
     }
 
     private void Load()
     {
+        this.loading = true;
         this.ModBox.SelectedIndex = Array.IndexOf(new[] { "http-status", "datapuller", "beatsaberplus" }, this.config.Mod);
         this.ObsPasswordBox.Text = this.config.OBSPassword;
         this.FileFormatBox.Text = this.config.FileFormat;
@@ -96,6 +128,8 @@ public partial class SettingsWindow : Window
         this.PauseOnIngamePauseCheck.IsChecked = this.config.PauseRecordingOnIngamePause;
         this.SteamNotificationsCheck.IsChecked = this.config.DisplaySteamNotifications;
         this.TopmostCheck.IsChecked = this.config.DisplayUITopmost;
+        this.MinimizeOnCloseCheck.IsChecked = this.config.DisplayUIMinimizeOnClose;
+        this.ScaleBox.Value = (decimal)this.config.DisplayUIScale;
 
         this.BeatSaberIpBox.Text = this.config.BeatSaberUrl;
         this.BeatSaberPortBox.Text = this.config.BeatSaberPort;
@@ -123,23 +157,20 @@ public partial class SettingsWindow : Window
         if (this.loading)
             return;
 
-        this.BeatSaberPortBox.Text = (this.ModBox.SelectedItem as ComboBoxItem)?.Content switch
-        {
-            "datapuller" => "2946",
-            "http-status" => "6557",
-            "beatsaberplus" => "2947",
-            _ => this.BeatSaberPortBox.Text
-        };
+        this.BeatSaberPortBox.Text = Config.DefaultPort((this.ModBox.SelectedItem as ComboBoxItem)?.Content as string);
     }
-
-    private void Cancel_Click(object sender, RoutedEventArgs e) => this.Close();
 
     private void Save_Click(object sender, RoutedEventArgs e) => this.Save();
 
+    private void Wizard_Click(object sender, RoutedEventArgs e) => (this.VisualRoot as MainWindow)?.OpenWizard();
+
+    private void Restart_Click(object sender, RoutedEventArgs e) => UiHost.Restart();
+
+    private void CheckForUpdates_Click(object sender, RoutedEventArgs e)
+        => _ = Process.Start(new ProcessStartInfo("https://github.com/TheXorog/BeatRecorder/releases") { UseShellExecute = true });
+
     private void Save()
     {
-        this.required = false;
-
         this.config.Mod = (this.ModBox.SelectedItem as ComboBoxItem)?.Content as string ?? this.config.Mod;
         this.config.OBSPassword = this.ObsPasswordBox.Text ?? "";
         this.config.FileFormat = this.FileFormatBox.Text ?? "";
@@ -158,6 +189,8 @@ public partial class SettingsWindow : Window
         this.config.PauseRecordingOnIngamePause = this.PauseOnIngamePauseCheck.IsChecked == true;
         this.config.DisplaySteamNotifications = this.SteamNotificationsCheck.IsChecked == true;
         this.config.DisplayUITopmost = this.TopmostCheck.IsChecked == true;
+        this.config.DisplayUIMinimizeOnClose = this.MinimizeOnCloseCheck.IsChecked == true;
+        this.config.DisplayUIScale = (double)(this.ScaleBox.Value ?? 1m);
 
         this.config.BeatSaberUrl = this.BeatSaberIpBox.Text ?? "";
         this.config.BeatSaberPort = this.BeatSaberPortBox.Text ?? "";
@@ -167,10 +200,8 @@ public partial class SettingsWindow : Window
         this.config.DisplayUI = this.DisplayUiCheck.IsChecked == true;
         this.config.AutomaticRecording = this.AutomaticRecordingCheck.IsChecked == true;
 
-        File.WriteAllText("Settings.json", JsonConvert.SerializeObject(this.config, Formatting.Indented));
-        _logger.LogDebug("Settings updated via GUI");
-
-        this.program.ApplyConfig(this.config);
-        this.Close();
+        this.program.SaveConfig(this.config);
+        this.ShowNotice(null);
+        this.SavedText.Text = $"Saved {DateTime.Now:HH:mm:ss}";
     }
 }

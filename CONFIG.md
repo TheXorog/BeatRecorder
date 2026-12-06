@@ -5,6 +5,8 @@
     - Valid options are: `http-status`, `datapuller`, `beatsaberplus`
 - `DisplayUI` - _Whether to display the graphical user interface. Falls back to the console if it can't start._
 - `DisplayUITopmost` - _Whether the graphical user interface stays on top of other windows._
+- `DisplayUIMinimizeOnClose` - _Whether closing the window minimizes it instead of exiting. Shows a Quit button when on._
+- `DisplayUIScale` - _Scale of the graphical user interface (1 = 100%, 0.5 to 3)._
 - `AutomaticRecording` - _Whether to atuomatically record._
 - `DisplaySteamNotifications` - _Whether to show Steam Notifications through OpenVR. **Windows only.**_
 - `BeatSaberUrl` - _The ip address of the host that runs Beat Saber._

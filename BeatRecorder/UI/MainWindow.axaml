@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:BeatRecorder.UI"
+        x:Class="BeatRecorder.UI.MainWindow"
+        Title="BeatRecorder"
+        Icon="avares://BeatRecorder/Assets/Icon.png"
+        Width="560"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+  <LayoutTransformControl x:Name="Scaler">
+  <StackPanel Margin="12" Spacing="10">
+
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+          <Border Grid.Column="0" Width="104" Height="104" CornerRadius="7.5" ClipToBounds="True" Background="{StaticResource InputBrush}">
+            <Image x:Name="Cover" Stretch="UniformToFill" />
+          </Border>
+
+          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock x:Name="SongName" Text="Waiting for a song" FontSize="19" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="SongAuthor" Text="" Classes="muted" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="Mapper" Text="" Classes="caption" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+              <Border x:Name="BeatSaberChip" Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Ellipse x:Name="BeatSaberDot" Classes="dot" />
+                  <TextBlock x:Name="BeatSaberChipText" Text="Beat Saber · offline" FontSize="12" />
+                </StackPanel>
+              </Border>
+              <Border x:Name="ObsChip" Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Ellipse x:Name="ObsDot" Classes="dot" />
+                  <TextBlock x:Name="ObsChipText" Text="OBS · offline" FontSize="12" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right">
+            <Button x:Name="QuitButton" Classes="subtle" Content="Quit" Click="Quit_Click" HorizontalAlignment="Right" />
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+          <StackPanel Grid.Column="0"><TextBlock Text="SCORE" Classes="caption" /><TextBlock x:Name="Score" Text="0" Classes="stat" /></StackPanel>
+          <StackPanel Grid.Column="1"><TextBlock Text="COMBO" Classes="caption" /><TextBlock x:Name="Combo" Text="0x" Classes="stat" /></StackPanel>
+          <StackPanel Grid.Column="2"><TextBlock Text="ACCURACY" Classes="caption" /><TextBlock x:Name="Accuracy" Text="0%" Classes="stat" /></StackPanel>
+          <StackPanel Grid.Column="3"><TextBlock Text="MISSES" Classes="caption" /><TextBlock x:Name="Misses" Text="0" Classes="stat" /></StackPanel>
+          <StackPanel Grid.Column="4"><TextBlock Text="RECORDING" Classes="caption" /><TextBlock x:Name="ProgressText" Text="00:00" Classes="stat" /></StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+          <Button x:Name="RecordButton" Grid.Column="0" Classes="accent" Content="Record" IsEnabled="False" Click="Record_Click" MinWidth="84" />
+          <Button x:Name="PauseButton" Grid.Column="1" Classes="subtle" Content="Pause" IsEnabled="False" Click="Pause_Click" MinWidth="84" />
+          <ComboBox x:Name="SceneBox" Grid.Column="2" HorizontalAlignment="Stretch" IsEnabled="False" PlaceholderText="OBS scene" SelectionChanged="Scene_Changed" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Border x:Name="WarningCard" Classes="card" IsVisible="False" BorderBrush="{StaticResource RecBrush}">
+      <TextBlock x:Name="Warning" TextWrapping="Wrap" Foreground="{StaticResource RecBrush}" />
+    </Border>
+
+    <TabControl x:Name="Tabs" TabStripPlacement="Bottom" Height="380" IsVisible="False">
+      <TabItem Header="History">
+        <ui:HistoryView x:Name="History" />
+      </TabItem>
+      <TabItem Header="Settings">
+        <ui:SettingsView x:Name="Settings" />
+      </TabItem>
+    </TabControl>
+
+    <Button x:Name="ToolsButton" Classes="tools" Content="Show history &amp; settings ▾" Click="Tools_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+  </StackPanel>
+  </LayoutTransformControl>
+</Window>

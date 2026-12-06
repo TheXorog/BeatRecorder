@@ -93,6 +93,7 @@ internal class LegacyObsHandler : BaseObsHandler
         }
 
         Thread.Sleep(this.Program.LoadedConfig.MininumWaitUntilRecordingCanStart);
+        this.ManualRecording = false;
         _ = this.socket.Send(new StartRecordingRequest().Build());
     }
 
@@ -133,6 +134,16 @@ internal class LegacyObsHandler : BaseObsHandler
 
     internal override void PauseRecording() => this.socket.Send(new PauseRecordingRequest().Build());
 
+    internal override void StartRecordingManually()
+    {
+        this.ManualRecording = true;
+        _ = this.socket.Send(new StartRecordingRequest().Build());
+    }
+
+    internal override void StopRecordingManually() => this.socket.Send(new StopRecordingRequest().Build());
+
+    internal override void RequestScenes() => this.socket.Send(new GetSceneListRequest().Build());
+
     internal override void ResumeRecording() => this.socket.Send(new ResumeRecordingRequest().Build());
 
     internal override void SetCurrentScene(string scene) => this.socket.Send(new SetCurrentScene(scene).Build());
@@ -146,13 +157,16 @@ internal class LegacyObsHandler : BaseObsHandler
         {
             var required = JsonConvert.DeserializeObject<AuthenticationRequired>(msg.Text);
 
+            if (!required.authRequired)
+                this.RequestScenes();
+
             if (required.authRequired)
             {
                 if (this.Program.LoadedConfig.OBSPassword.IsNullOrWhiteSpace())
                 {
                     if (this.Program.UiActive)
                     {
-                        this.Program.UI.ShowSettings(true);
+                        this.Program.UI.ShowSettings("OBS needs a password. Enter it under Connection and save.");
                         return;
                     }
 
@@ -259,6 +273,7 @@ internal class LegacyObsHandler : BaseObsHandler
             {
                 _logger.LogInfo("Authentication with OBS successful.");
                 this.Program.steamNotifications?.SendNotification("Connected to OBS", 1000, MessageType.INFO);
+                this.RequestScenes();
             }
             else
             {
@@ -273,6 +288,14 @@ internal class LegacyObsHandler : BaseObsHandler
                 _logger.LogTrace(message);
             }
         }
+        else if (Message.MessageId == GetSceneListRequest.Id)
+        {
+            var json = JObject.Parse(msg.Text);
+
+            this.Scenes = json["scenes"]?.Select(x => (string)x["name"]).ToArray() ?? Array.Empty<string>();
+            this.CurrentScene = (string)json["current-scene"] ?? "";
+            this.RaiseScenesChanged();
+        }
         else
         {
             _logger.LogTrace($"Received unknown message id: {Message.MessageId}");
@@ -280,6 +303,19 @@ internal class LegacyObsHandler : BaseObsHandler
 
         if (Message.UpdateType is null)
             return;
+
+        if (Message.UpdateType == "SwitchScenes")
+        {
+            this.CurrentScene = (string)JObject.Parse(msg.Text)["scene-name"] ?? "";
+            this.RaiseScenesChanged();
+            return;
+        }
+
+        if (Message.UpdateType == "ScenesChanged")
+        {
+            this.RequestScenes();
+            return;
+        }
 
         if (Message.UpdateType == "RecordingStarted")
         {
@@ -308,8 +344,15 @@ internal class LegacyObsHandler : BaseObsHandler
 
             _logger.LogInfo("Recording stopped.");
 
+            if (this.ManualRecording)
+            {
+                this.ManualRecording = false;
+                _logger.LogInfo("Manual recording left untouched.");
+                return;
+            }
+
             var RecordingStopped = JsonConvert.DeserializeObject<RecordingStopped>(msg.Text);
-            this.Program.BeatSaberClient.HandleFile(RecordingStopped.recordingFilename, this.RecordingSeconds, this.Program.BeatSaberClient.GetLastCompletedStatus(), this.Program);
+            this.Program.BeatSaberClient?.HandleFile(RecordingStopped.recordingFilename, this.RecordingSeconds, this.Program.BeatSaberClient.GetLastCompletedStatus(), this.Program);
         }
         else if (Message.UpdateType == "RecordingPaused")
         {

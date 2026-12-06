@@ -25,6 +25,13 @@ public class Program
 
     internal UiHost UI { get; private set; } = null;
 
+    internal HistoryStore History { get; } = new();
+
+    /// <summary>
+    /// Settings.json didn't exist at startup
+    /// </summary>
+    internal bool FirstRun { get; private set; } = false;
+
     /// <summary>
     /// True from the moment the GUI is about to start until it failed to start or was closed
     /// </summary>
@@ -42,6 +49,7 @@ public class Program
     static void Main(string[] args)
     {
         Program program = new();
+        _ = Avalonia.Threading.Dispatcher.UIThread;
 
         var core = Task.Run(() => program.MainAsync(args));
 
@@ -92,7 +100,10 @@ public class Program
         });
 
         if (!File.Exists("Settings.json"))
+        {
+            this.FirstRun = true;
             File.WriteAllText("Settings.json", JsonConvert.SerializeObject(new Config(), Formatting.Indented));
+        }
 
         try
         {
@@ -272,12 +283,21 @@ public class Program
     /// Swaps in new settings without a restart. Everything reads <see cref="LoadedConfig"/> per use, so
     /// copying the values over is enough, except for the connections that were built from them.
     /// </summary>
+    internal void SaveConfig(Config next)
+    {
+        File.WriteAllText("Settings.json", JsonConvert.SerializeObject(next, Formatting.Indented));
+        _logger.LogDebug("Settings saved");
+
+        this.ApplyConfig(next);
+    }
+
     internal void ApplyConfig(Config next)
     {
         var old = this.LoadedConfig.Clone();
 
         foreach (var prop in typeof(Config).GetProperties())
-            if (prop.CanWrite)
+            // OBSPort is a write-only alias for old config files
+            if (prop.CanRead && prop.CanWrite)
                 prop.SetValue(this.LoadedConfig, prop.GetValue(next));
 
         var current = this.LoadedConfig;

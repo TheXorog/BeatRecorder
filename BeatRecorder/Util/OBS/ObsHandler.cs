@@ -71,7 +71,7 @@ internal class ObsHandler : BaseObsHandler
                     {
                         if (this.Program.UiActive)
                         {
-                            this.Program.UI.ShowSettings(true);
+                            this.Program.UI.ShowSettings("OBS needs a password. Enter it under Connection and save.");
                             return;
                         }
 
@@ -192,6 +192,21 @@ internal class ObsHandler : BaseObsHandler
 
                 _logger.LogInfo("Successfully identified to websocket.");
                 this.AttemptedToIdentify = false;
+
+                this.RequestScenes();
+                break;
+            }
+            case 7:
+            {
+                var response = JObject.Parse(msg.Text)["d"];
+
+                if ((string)response?["requestType"] == "GetSceneList" && response["responseData"] is JObject data)
+                {
+                    this.Scenes = data["scenes"]?.Select(x => (string)x["sceneName"]).Reverse().ToArray() ?? Array.Empty<string>();
+                    this.CurrentScene = (string)data["currentProgramSceneName"] ?? "";
+                    this.RaiseScenesChanged();
+                }
+
                 break;
             }
             case 5:
@@ -200,6 +215,17 @@ internal class ObsHandler : BaseObsHandler
 
                 switch (eventType.d.eventType)
                 {
+                    case "CurrentProgramSceneChanged":
+                    {
+                        this.CurrentScene = (string)JObject.Parse(msg.Text)["d"]["eventData"]["sceneName"] ?? "";
+                        this.RaiseScenesChanged();
+                        break;
+                    }
+                    case "SceneListChanged":
+                    {
+                        this.RequestScenes();
+                        break;
+                    }
                     case "RecordStateChanged":
                     {
                         var recordStateChanged = JsonConvert.DeserializeObject<RecordStateChanged>(msg.Text);
@@ -234,7 +260,14 @@ internal class ObsHandler : BaseObsHandler
 
                                 _logger.LogInfo("Recording stopped.");
 
-                                this.Program.BeatSaberClient.HandleFile(recordStateChanged.d.eventData.outputPath, this.RecordingSeconds, this.Program.BeatSaberClient.GetLastCompletedStatus(), this.Program);
+                                if (this.ManualRecording)
+                                {
+                                    this.ManualRecording = false;
+                                    _logger.LogInfo("Manual recording left untouched.");
+                                    break;
+                                }
+
+                                this.Program.BeatSaberClient?.HandleFile(recordStateChanged.d.eventData.outputPath, this.RecordingSeconds, this.Program.BeatSaberClient.GetLastCompletedStatus(), this.Program);
                                 break;
                             }
                             case "OBS_WEBSOCKET_OUTPUT_PAUSED":
@@ -370,6 +403,7 @@ internal class ObsHandler : BaseObsHandler
         }
 
         Thread.Sleep(this.Program.LoadedConfig.MininumWaitUntilRecordingCanStart);
+        this.ManualRecording = false;
         _ = this.socket.Send(new StartRecord().Build());
     }
 
@@ -407,6 +441,16 @@ internal class ObsHandler : BaseObsHandler
 
         _ = this.socket.Send(new StopRecord().Build());
     }
+
+    internal override void StartRecordingManually()
+    {
+        this.ManualRecording = true;
+        _ = this.socket.Send(new StartRecord().Build());
+    }
+
+    internal override void StopRecordingManually() => this.socket.Send(new StopRecord().Build());
+
+    internal override void RequestScenes() => this.socket.Send(new GetSceneList().Build());
 
     internal override void PauseRecording() => this.socket.Send(new PauseRecord().Build());
 

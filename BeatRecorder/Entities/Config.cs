@@ -32,6 +32,16 @@ internal class Config
     public bool DisplayUITopmost { get; set; } = true;
 
     /// <summary>
+    /// Whether closing the window minimizes it instead of exiting
+    /// </summary>
+    public bool DisplayUIMinimizeOnClose { get; set; } = false;
+
+    /// <summary>
+    /// Scale of the graphical user interface, 1 is 100%
+    /// </summary>
+    public double DisplayUIScale { get; set; } = 1;
+
+    /// <summary>
     /// Record automatically
     /// </summary>
     public bool AutomaticRecording { get; set; } = true;
@@ -49,7 +59,17 @@ internal class Config
     /// <summary>
     /// The port of the websocket server for the ingame status
     /// </summary>
-    public string BeatSaberPort { get; set; } = "6557";
+    public string BeatSaberPort { get; set; } = "2946";
+
+    /// <summary>
+    /// The port each mod listens on by default
+    /// </summary>
+    public static string DefaultPort(string mod) => mod switch
+    {
+        "http-status" => "6557",
+        "beatsaberplus" => "2947",
+        _ => "2946"
+    };
 
     /// <summary>
     /// Whether to use the legacy handler of the selected mod, if supported.

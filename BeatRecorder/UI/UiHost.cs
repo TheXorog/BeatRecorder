@@ -8,7 +8,7 @@ internal class UiHost
 {
     private readonly Program program;
 
-    internal InfoWindow Info { get; set; }
+    internal MainWindow Main { get; set; }
 
     public UiHost(Program program) => this.program = program;
 
@@ -24,14 +24,8 @@ internal class UiHost
             .StartWithClassicDesktopLifetime(args);
     }
 
-    internal void ShowSettings(bool required = false)
-        => Dispatcher.UIThread.Post(() =>
-        {
-            if (this.Info is null)
-                return;
-
-            this.Info.OpenSettings(required);
-        });
+    internal void ShowSettings(string notice = null)
+        => Dispatcher.UIThread.Post(() => this.Main?.OpenSettings(notice));
 
     internal static void Restart()
     {

@@ -24,6 +24,7 @@ public abstract class BaseBeatSaberHandler
         _logger.LogTrace(JsonConvert.SerializeObject(sharedStatus));
 
         var DeleteFile = false;
+        var result = "Finished";
         var NewName = program.LoadedConfig.FileFormat;
 
         var GeneratedAccuracy = "";
@@ -38,6 +39,9 @@ public abstract class BaseBeatSaberHandler
 
             GeneratedAccuracy = $"NF-";
         }
+
+        if (sharedStatus.PerformanceInfo.SoftFailed.Value)
+            result = "Soft-failed";
 
         if (sharedStatus.PerformanceInfo.Finished.Value)
             GeneratedAccuracy += sharedStatus.PerformanceInfo.Accuracy.ToString();
@@ -57,6 +61,7 @@ public abstract class BaseBeatSaberHandler
             }
 
             GeneratedAccuracy += $"QUIT";
+            result = "Quit";
         }
 
         if (sharedStatus.PerformanceInfo.Failed.Value)
@@ -70,6 +75,7 @@ public abstract class BaseBeatSaberHandler
                 DeleteFile = false;
 
             GeneratedAccuracy = $"FAILED";
+            result = "Failed";
         }
 
         if (program.LoadedConfig.DeleteIfShorterThan > RecordingLength)
@@ -120,19 +126,21 @@ public abstract class BaseBeatSaberHandler
 
         FileInfo fileInfo = new(fileName);
 
-        while (File.Exists($"{fileInfo.Directory.FullName}\\{NewName}{FileExist}{fileInfo.Extension}"))
+        while (File.Exists(Path.Combine(fileInfo.Directory.FullName, $"{NewName}{FileExist}{fileInfo.Extension}")))
         {
             FileExist = $" ({FileExistCount})";
             FileExistCount++;
         }
 
-        var NewFileName = $"{fileInfo.Directory.FullName}\\{NewName}{FileExist}{fileInfo.Extension}";
+        var NewFileName = Path.Combine(fileInfo.Directory.FullName, $"{NewName}{FileExist}{fileInfo.Extension}");
+        var action = "Kept";
 
         try
         {
             if (DeleteFile)
             {
                 File.Delete(fileName);
+                action = "Deleted";
                 _logger.LogInfo("Recording deleted");
 
                 program.steamNotifications?.SendNotification("Recording deleted", 1000, MessageType.INFO);
@@ -148,8 +156,28 @@ public abstract class BaseBeatSaberHandler
         catch (Exception ex)
         {
             _logger.LogError($"Failed to rename or delete '{fileName}'", ex);
+            action = "Error";
         }
+
+        program.History.Add(new HistoryEntry
+        {
+            Time = DateTime.Now,
+            Song = sharedStatus.BeatmapInfo?.NameWithSub,
+            Author = sharedStatus.BeatmapInfo?.Author,
+            Mapper = sharedStatus.BeatmapInfo?.Creator,
+            Difficulty = sharedStatus.BeatmapInfo?.Difficulty,
+            Result = result,
+            Rank = sharedStatus.PerformanceInfo.Rank,
+            Accuracy = sharedStatus.PerformanceInfo.Accuracy,
+            Score = sharedStatus.PerformanceInfo.Score,
+            MaxCombo = sharedStatus.PerformanceInfo.MaxCombo,
+            Misses = sharedStatus.PerformanceInfo.CombinedMisses,
+            Seconds = (int)RecordingLength,
+            Action = action,
+            File = action == "Kept" ? NewFileName : ""
+        });
     }
 
     public Dictionary<string, Image> ImageCache = new();
+    public Dictionary<string, byte[]> CoverCache = new();
 }

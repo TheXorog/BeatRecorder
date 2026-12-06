@@ -158,10 +158,7 @@ public class SharedStatus
             GameVersion = main?.GameVersion,
         };
 
-        if (!baseBeatSaberHandler.ImageCache.ContainsKey(main?.CoverImage ?? "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg"))
-            _ = baseBeatSaberHandler.ImageCache.TryAdd(main?.CoverImage ?? "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg", Bitmap.FromStream(new HttpClient().GetStreamAsync(main?.CoverImage ?? "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg").Result));
-
-        var image = (Bitmap)baseBeatSaberHandler.ImageCache[main?.CoverImage ?? "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg"];
+        var image = GetCover(main?.CoverImage, baseBeatSaberHandler);
 
         this.BeatmapInfo = new()
         {
@@ -169,7 +166,7 @@ public class SharedStatus
             SubName = main?.SongSubName,
             Author = main?.SongAuthor,
             Creator = main?.Mapper,
-            Cover = (Bitmap)image,
+            CoverData = image,
             IdOrHash = main?.Hash,
             Bpm = main?.BPM,
             NoteJumpSpeed = main?.NJS,
@@ -188,7 +185,7 @@ public class SharedStatus
             Finished = main?.LevelFinished,
             MaxCombo = MaxCombo,
             Combo = data?.Combo,
-            SoftFailed = ((main?.LevelFailed ?? false) || (data?.PlayerHealth ?? 0) <= 0) && (main?.Modifiers.NoFailOn0Energy ?? false)
+            SoftFailed = ((main?.LevelFailed ?? false) || (data?.PlayerHealth ?? 0) <= 0) && (main?.Modifiers?.NoFailOn0Energy ?? false)
         };
     }
 
@@ -201,10 +198,7 @@ public class SharedStatus
             GameVersion = main?.GameVersion,
         };
 
-        if (!baseBeatSaberHandler.ImageCache.ContainsKey(main?.coverImage ?? "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg"))
-            _ = baseBeatSaberHandler.ImageCache.TryAdd(main?.coverImage ?? "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg", Bitmap.FromStream(new HttpClient().GetStreamAsync(main?.coverImage ?? "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg").Result));
-
-        var image = (Bitmap)baseBeatSaberHandler.ImageCache[main?.coverImage ?? "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg"];
+        var image = GetCover(main?.coverImage, baseBeatSaberHandler);
 
         this.BeatmapInfo = new()
         {
@@ -212,7 +206,7 @@ public class SharedStatus
             SubName = main?.SongSubName,
             Author = main?.SongAuthor,
             Creator = main?.Mapper,
-            Cover = (Bitmap)image,
+            CoverData = image,
             IdOrHash = main?.Hash,
             Bpm = main?.BPM,
             NoteJumpSpeed = main?.NJS,
@@ -231,8 +225,52 @@ public class SharedStatus
             Finished = main?.LevelFinished,
             MaxCombo = MaxCombo,
             Combo = data?.Combo,
-            SoftFailed = ((main?.LevelFailed ?? false) || (data?.PlayerHealth ?? 0) <= 0) && (main?.Modifiers.noFailOn0Energy ?? false)
+            SoftFailed = ((main?.LevelFailed ?? false) || (data?.PlayerHealth ?? 0) <= 0) && (main?.Modifiers?.noFailOn0Energy ?? false)
         };
+    }
+
+    private const string DefaultCover = "https://raw.githubusercontent.com/TheXorog/BeatRecorder/main/BeatRecorder/Assets/BeatSaberIcon.jpg";
+
+    /// <summary>
+    /// A missing or unreachable cover must not take the whole status down with it, it is shown and checked on every update
+    /// </summary>
+    private static byte[] GetCover(string url, BaseBeatSaberHandler handler)
+    {
+        foreach (var candidate in new[] { url, DefaultCover })
+        {
+            if (candidate.IsNullOrWhiteSpace())
+                continue;
+
+            try
+            {
+                lock (handler.CoverCache)
+                {
+                    if (!handler.CoverCache.TryGetValue(candidate, out var cached))
+                    {
+                        // DataPuller sends a BeatSaver URL, or a data URI for maps it can't look up
+                        if (candidate.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                        {
+                            cached = Convert.FromBase64String(candidate[(candidate.IndexOf(',') + 1)..]);
+                        }
+                        else
+                        {
+                            using HttpClient client = new() { Timeout = TimeSpan.FromSeconds(5) };
+                            cached = client.GetByteArrayAsync(candidate).GetAwaiter().GetResult();
+                        }
+
+                        handler.CoverCache[candidate] = cached;
+                    }
+
+                    return cached;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug($"Failed to load the cover {candidate}", ex);
+            }
+        }
+
+        return null;
     }
 
     private SharedStatus() { }
@@ -250,6 +288,7 @@ public class SharedStatus
         this.BeatmapInfo.Author = newStatus.BeatmapInfo.Author ?? this.BeatmapInfo.Author;
         this.BeatmapInfo.Creator = newStatus.BeatmapInfo.Creator ?? this.BeatmapInfo.Creator;
         this.BeatmapInfo.Cover = newStatus.BeatmapInfo.Cover ?? this.BeatmapInfo.Cover;
+        this.BeatmapInfo.CoverData = newStatus.BeatmapInfo.CoverData ?? this.BeatmapInfo.CoverData;
         this.BeatmapInfo.Bpm = newStatus.BeatmapInfo.Bpm ?? this.BeatmapInfo.Bpm;
         this.BeatmapInfo.NoteJumpSpeed = newStatus.BeatmapInfo.NoteJumpSpeed ?? this.BeatmapInfo.NoteJumpSpeed;
         this.BeatmapInfo.Difficulty = newStatus.BeatmapInfo.Difficulty ?? this.BeatmapInfo.Difficulty;
@@ -287,6 +326,7 @@ public class SharedStatus
         newStatus.BeatmapInfo.Author = this.BeatmapInfo.Author;
         newStatus.BeatmapInfo.Creator = this.BeatmapInfo.Creator;
         newStatus.BeatmapInfo.Cover = this.BeatmapInfo.Cover;
+        newStatus.BeatmapInfo.CoverData = this.BeatmapInfo.CoverData;
         newStatus.BeatmapInfo.Bpm = this.BeatmapInfo.Bpm;
         newStatus.BeatmapInfo.NoteJumpSpeed = this.BeatmapInfo.NoteJumpSpeed;
         newStatus.BeatmapInfo.Difficulty = this.BeatmapInfo.Difficulty;
@@ -330,6 +370,11 @@ public class SharedStatus
         public string Author { get; set; }
         public string Creator { get; set; }
         public Bitmap Cover { get; set; }
+
+        /// <summary>
+        /// Encoded image bytes, usable on every OS (System.Drawing only works on Windows)
+        /// </summary>
+        public byte[] CoverData { get; set; }
         public string IdOrHash { get; set; }
         public float? Bpm { get; set; }
         public float? NoteJumpSpeed { get; set; }

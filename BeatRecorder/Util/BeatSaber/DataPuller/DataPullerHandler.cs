@@ -139,6 +139,9 @@ internal class DataPullerHandler : BaseBeatSaberHandler
 
         if (_status.InLevel)
         {
+            // The cover arrives in a later message than the song start
+            this.CurrentMain = _status;
+
             if (this.IsPaused != _status.LevelPaused)
             {
                 if (this.IsPaused && _status.LevelPaused)

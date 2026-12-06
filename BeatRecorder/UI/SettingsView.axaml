@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BeatRecorder.UI.SettingsView">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+    <Border x:Name="NoticeCard" Grid.Row="0" Classes="card" IsVisible="False" Margin="0,0,0,8" BorderBrush="{StaticResource RecBrush}">
+      <TextBlock x:Name="Notice" TextWrapping="Wrap" Foreground="{StaticResource RecBrush}" />
+    </Border>
+
+    <ScrollViewer x:Name="Scroller" Grid.Row="1">
+      <StackPanel Spacing="10" Margin="0,0,12,0">
+
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Connection" Classes="heading" />
+            <TextBlock Text="Beat Saber mod" Classes="caption" />
+            <ComboBox x:Name="ModBox" HorizontalAlignment="Stretch" SelectionChanged="ModBox_SelectionChanged">
+              <ComboBoxItem Content="http-status" />
+              <ComboBoxItem Content="datapuller" />
+              <ComboBoxItem Content="beatsaberplus" />
+            </ComboBox>
+            <TextBlock Text="OBS websocket password" Classes="caption" Margin="0,6,0,0" />
+            <TextBox x:Name="ObsPasswordBox" PasswordChar="*" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Recording" Classes="heading" />
+            <TextBlock Text="File format" Classes="caption" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <TextBox x:Name="FileFormatBox" Grid.Column="0" />
+              <Button x:Name="PlaceholderButton" Grid.Column="1" Classes="accent" Content="Insert.." />
+            </Grid>
+            <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="6" Margin="0,6,0,0">
+              <TextBlock Grid.Column="0" Text="Stop recording delay" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="StopDelayBox" Grid.Column="1" Minimum="0" Maximum="20" FormatString="0" />
+              <TextBlock Grid.Column="2" Text="seconds" Classes="muted" VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="6">
+              <TextBlock Grid.Column="0" Text="Delete if shorter than" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="DeleteShorterBox" Grid.Column="1" Minimum="0" Maximum="3600" FormatString="0" />
+              <TextBlock Grid.Column="2" Text="seconds" Classes="muted" VerticalAlignment="Center" />
+            </Grid>
+            <CheckBox x:Name="DeleteQuitCheck" Content="Delete if the song was quit" />
+            <CheckBox x:Name="DeleteQuitSoftFailedCheck" Content="Delete if quit after soft-failing" />
+            <CheckBox x:Name="DeleteFailedCheck" Content="Delete if the song was failed" />
+            <CheckBox x:Name="DeleteSoftFailedCheck" Content="Delete if soft-failed" />
+            <CheckBox x:Name="PauseOnIngamePauseCheck" Content="Pause the recording when the game is paused" />
+            <CheckBox x:Name="AutomaticRecordingCheck" Content="Record automatically" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Text="OBS scenes" Classes="heading" />
+            <TextBlock Text="Menu scene (exact name)" Classes="caption" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="MenuSceneBox" PlaceholderText="Don't switch scene when going into the menu" /><Button x:Name="MenuScenePick" Grid.Column="1" Classes="subtle" Content="Pick ▾" /></Grid>
+            <TextBlock Text="Ingame scene (exact name)" Classes="caption" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="IngameSceneBox" PlaceholderText="Don't switch scene when going ingame" /><Button x:Name="IngameScenePick" Grid.Column="1" Classes="subtle" Content="Pick ▾" /></Grid>
+            <TextBlock Text="Pause scene (exact name)" Classes="caption" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="PauseSceneBox" PlaceholderText="Don't switch scene when pausing the game" /><Button x:Name="PauseScenePick" Grid.Column="1" Classes="subtle" Content="Pick ▾" /></Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Interface" Classes="heading" />
+            <CheckBox x:Name="TopmostCheck" Content="Keep BeatRecorder on top" />
+            <CheckBox x:Name="MinimizeOnCloseCheck" Content="Minimize instead of exiting when the window is closed" />
+            <TextBlock Text="Scale (1 = 100%, try 1.5 in VR)" Classes="caption" Margin="0,6,0,0" />
+            <NumericUpDown x:Name="ScaleBox" Minimum="0.5" Maximum="3" Increment="0.1" FormatString="0.0" HorizontalAlignment="Left" MinWidth="140" />
+            <CheckBox x:Name="SteamNotificationsCheck" Content="Steam VR notifications (experimental, Windows only)" />
+          </StackPanel>
+        </Border>
+
+        <Expander Header="Advanced" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+          <StackPanel Spacing="6" Margin="0,6,0,0">
+            <TextBlock Text="Only change these if you know what you're doing." Foreground="{StaticResource RecBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="Beat Saber IP" Classes="caption" />
+            <TextBox x:Name="BeatSaberIpBox" />
+            <TextBlock Text="Beat Saber port" Classes="caption" />
+            <TextBox x:Name="BeatSaberPortBox" />
+            <TextBlock Text="OBS websocket IP" Classes="caption" />
+            <TextBox x:Name="ObsIpBox" />
+            <TextBlock Text="OBS websocket port" Classes="caption" />
+            <TextBox x:Name="ObsPortBox" />
+            <TextBlock Text="OBS websocket port (legacy v4)" Classes="caption" />
+            <TextBox x:Name="ObsLegacyPortBox" />
+            <CheckBox x:Name="DisplayUiCheck" Content="Show this window (applies on next start)" />
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6" Margin="0,8,0,0">
+      <Button Grid.Column="0" Classes="subtle" Content="Check for updates" Click="CheckForUpdates_Click" />
+      <Button Grid.Column="1" Classes="subtle" Content="Restart" Click="Restart_Click" />
+      <Button x:Name="WizardButton" Grid.Column="2" Classes="subtle" Content="Setup wizard" Click="Wizard_Click" HorizontalAlignment="Left" />
+      <TextBlock x:Name="SavedText" Grid.Column="3" Classes="muted" VerticalAlignment="Center" HorizontalAlignment="Right" />
+      <Button Grid.Column="4" Classes="accent" Content="Save" Click="Save_Click" />
+    </Grid>
+  </Grid>
+</UserControl>

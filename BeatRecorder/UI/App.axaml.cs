@@ -12,8 +12,10 @@ public class App : Avalonia.Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        Ripple.Register();
+
         if (this.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = new InfoWindow(Program);
+            desktop.MainWindow = new MainWindow(Program);
 
         base.OnFrameworkInitializationCompleted();
     }

@@ -8,6 +8,25 @@ public abstract class BaseObsHandler
     internal abstract void ResumeRecording();
     internal abstract void SetCurrentScene(string scene);
 
+    /// <summary>
+    /// Records without applying the automatic recording rules, the file is left alone afterwards
+    /// </summary>
+    internal abstract void StartRecordingManually();
+    internal abstract void StopRecordingManually();
+
+    internal abstract void RequestScenes();
+
+    internal string[] Scenes { get; set; } = Array.Empty<string>();
+    internal string CurrentScene { get; set; } = "";
+    protected bool ManualRecording { get; set; } = false;
+
+    internal event Action ScenesChanged;
+    protected void RaiseScenesChanged()
+    {
+        _logger.LogDebug($"OBS scenes: {string.Join(", ", this.Scenes)} (current: {this.CurrentScene})");
+        this.ScenesChanged?.Invoke();
+    }
+
     internal abstract bool GetIsRunning();
     internal abstract void Disconnect();
     internal abstract bool GetIsRecording();
