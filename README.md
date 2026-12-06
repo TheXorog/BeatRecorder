@@ -21,6 +21,17 @@ BeatRecorder starts and stops your gameplay recording for you. It watches Beat S
 * Records with OBS, or with GPU Screen Recorder on Linux.
 * Optional Steam VR notifications (Windows only).
 
+## Screenshots
+
+<details>
+<summary>Show screenshots</summary>
+
+<p align="center"><img src="docs/images/status.png" width="480" alt="Status window"></p>
+<p align="center"><img src="docs/images/history.png" width="300" alt="History"> <img src="docs/images/settings.png" width="300" alt="Settings"></p>
+<p align="center"><img src="docs/images/files.png" width="600" alt="A recording named by the file format"></p>
+
+</details>
+
 ## Requirements
 
 * One of the Beat Saber mods above.
