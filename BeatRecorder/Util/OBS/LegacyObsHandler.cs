@@ -349,8 +349,19 @@ internal class LegacyObsHandler : BaseObsHandler
         this.LastWarning = ConnectionTypeWarning.Connected;
     }
 
+    private bool stopped = false;
+
+    internal override void Disconnect()
+    {
+        this.stopped = true;
+        this.socket?.Dispose();
+    }
+
     private void Disconnected(DisconnectionInfo msg)
     {
+        if (this.stopped)
+            return;
+
         this.Program.steamNotifications?.SendNotification("Disconnected from OBS", 1000, MessageType.ERROR);
 
         try

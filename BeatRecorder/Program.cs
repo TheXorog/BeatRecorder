@@ -194,73 +194,142 @@ public class Program
             }
         });
 
-        _ = Task.Run(async () =>
-        {
-            HttpClient httpClient = new();
-            httpClient.Timeout = TimeSpan.FromSeconds(3);
+        _ = Task.Run(this.StartObs);
 
-            async Task<bool> UseModernSocket()
+        _ = Task.Run(this.StartBeatSaber);
+
+        await Task.Delay(-1);
+    }
+
+    private async Task StartObs()
+    {
+        HttpClient httpClient = new();
+        httpClient.Timeout = TimeSpan.FromSeconds(3);
+
+        async Task<bool> UseModernSocket()
+        {
+            try
             {
+                _logger.LogDebug($"Checking if obs-websocket v5 is available at {this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortModern}..");
+                var response = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortModern}");
+                _logger.LogDebug($"obs-websocket v5 is available");
+                return true;
+            }
+            catch (Exception)
+            {
+                _logger.LogWarn($"obs-websocket is not available, attempting fall back to legacy..");
+
                 try
                 {
-                    _logger.LogDebug($"Checking if obs-websocket v5 is available at {this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortModern}..");
-                    var response = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortModern}");
-                    _logger.LogDebug($"obs-websocket v5 is available");
-                    return true;
+                    var response = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortLegacy}");
+                    _logger.LogWarn($"obs-websocket v4 is available. While still supported, you should update to obs websocket v5 here: https://github.com/obsproject/obs-websocket/releases");
+                    return false;
                 }
                 catch (Exception)
                 {
-                    _logger.LogWarn($"obs-websocket is not available, attempting fall back to legacy..");
-
-                    try
-                    {
-                        var response = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortLegacy}");
-                        _logger.LogWarn($"obs-websocket v4 is available. While still supported, you should update to obs websocket v5 here: https://github.com/obsproject/obs-websocket/releases");
-                        return false;
-                    }
-                    catch (Exception)
-                    {
-                        _logger.LogWarn($"obs-websocket v4 is not available, re-checking..");
-                        await Task.Delay(1000);
-                        return await UseModernSocket();
-                    }
+                    _logger.LogWarn($"obs-websocket v4 is not available, re-checking..");
+                    await Task.Delay(1000);
+                    return await UseModernSocket();
                 }
             }
+        }
 
-            this.ObsClient = await UseModernSocket() ? ObsHandler.Initialize(this) : LegacyObsHandler.Initialize(this);
-        });
+        this.ObsClient = await UseModernSocket() ? ObsHandler.Initialize(this) : LegacyObsHandler.Initialize(this);
+    }
+
+    private async Task StartBeatSaber()
+    {
+        while (this.ObsClient is null)
+            await Task.Delay(100);
+
+        switch (this.LoadedConfig.Mod)
+        {
+            case "http-status":
+            {
+                this.BeatSaberClient = new HttpStatusHandler().Initialize(this); // 6557
+                break;
+            }
+            case "datapuller":
+            {
+                if (this.LoadedConfig.BeatSaberUseLegacyIfAvailable)
+                    this.BeatSaberClient = new DataPullerLegacyHandler().Initialize(this); // 2946
+                else
+                    this.BeatSaberClient = new DataPullerHandler().Initialize(this);
+                break;
+            }
+            case "beatsaberplus":
+            {
+                _logger.LogFatal("BeatSaberPlus Integration is currently incomplete. BSP does not provide a way of knowing if a song was failed or finished, making filenames always seem like the song was finished.");
+                _logger.LogFatal("To continue anyways, wait 10 seconds.");
+                await Task.Delay(10000);
+                this.BeatSaberClient = new BeatSaberPlusHandler().Initialize(this); // 2947
+                break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Swaps in new settings without a restart. Everything reads <see cref="LoadedConfig"/> per use, so
+    /// copying the values over is enough, except for the connections that were built from them.
+    /// </summary>
+    internal void ApplyConfig(Config next)
+    {
+        var old = this.LoadedConfig.Clone();
+
+        foreach (var prop in typeof(Config).GetProperties())
+            if (prop.CanWrite)
+                prop.SetValue(this.LoadedConfig, prop.GetValue(next));
+
+        var current = this.LoadedConfig;
+
+        _logger.ChangeLogLevel(current.ConsoleLogLevel);
+
+#if DEBUG
+        _logger.ChangeLogLevel(CustomLogLevel.Trace);
+#endif
+
+        if (!string.IsNullOrWhiteSpace(current.OBSPassword))
+            _logger.AddBlacklist(current.OBSPassword);
+
+        if (current.DisplaySteamNotifications && this.steamNotifications is null)
+            this.steamNotifications = SteamNotifications.Initialize();
+        else if (!current.DisplaySteamNotifications)
+            this.steamNotifications = null;
+
+        var obsChanged = old.OBSUrl != current.OBSUrl || old.OBSPortModern != current.OBSPortModern || old.OBSPortLegacy != current.OBSPortLegacy || old.OBSPassword != current.OBSPassword;
+        var beatSaberChanged = old.Mod != current.Mod || old.BeatSaberUrl != current.BeatSaberUrl || old.BeatSaberPort != current.BeatSaberPort || old.BeatSaberUseLegacyIfAvailable != current.BeatSaberUseLegacyIfAvailable;
+
+        if (!obsChanged && !beatSaberChanged)
+            return;
 
         _ = Task.Run(async () =>
         {
-            while (this.ObsClient is null)
-                await Task.Delay(100);
-
-            switch (this.LoadedConfig.Mod)
+            try
             {
-                case "http-status":
+                _logger.LogInfo("Connection settings changed, reconnecting..");
+
+                if (beatSaberChanged)
                 {
-                    this.BeatSaberClient = new HttpStatusHandler().Initialize(this); // 6557
-                    break;
+                    var client = this.BeatSaberClient;
+                    this.BeatSaberClient = null;
+                    client?.Disconnect();
                 }
-                case "datapuller":
+
+                if (obsChanged)
                 {
-                    if (this.LoadedConfig.BeatSaberUseLegacyIfAvailable)
-                        this.BeatSaberClient = new DataPullerLegacyHandler().Initialize(this); // 2946
-                    else
-                        this.BeatSaberClient = new DataPullerHandler().Initialize(this);
-                    break;
+                    var client = this.ObsClient;
+                    this.ObsClient = null;
+                    client?.Disconnect();
+                    await this.StartObs();
                 }
-                case "beatsaberplus":
-                {
-                    _logger.LogFatal("BeatSaberPlus Integration is currently incomplete. BSP does not provide a way of knowing if a song was failed or finished, making filenames always seem like the song was finished.");
-                    _logger.LogFatal("To continue anyways, wait 10 seconds.");
-                    await Task.Delay(10000);
-                    this.BeatSaberClient = new BeatSaberPlusHandler().Initialize(this); // 2947
-                    break;
-                }
+
+                if (beatSaberChanged || obsChanged && this.BeatSaberClient is null)
+                    await this.StartBeatSaber();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Failed to reconnect after changing settings", ex);
             }
         });
-
-        await Task.Delay(-1);
     }
 }

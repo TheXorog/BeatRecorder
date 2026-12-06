@@ -9,6 +9,7 @@ public abstract class BaseObsHandler
     internal abstract void SetCurrentScene(string scene);
 
     internal abstract bool GetIsRunning();
+    internal abstract void Disconnect();
     internal abstract bool GetIsRecording();
     internal abstract bool GetIsPaused();
     internal abstract int GetRecordingSeconds();

@@ -161,8 +161,19 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
         this.LastWarning = ConnectionTypeWarning.Connected;
     }
 
+    private bool stopped = false;
+
+    internal override void Disconnect()
+    {
+        this.stopped = true;
+        this.socket?.Dispose();
+    }
+
     internal void Disconnected(DisconnectionInfo msg)
     {
+        if (this.stopped)
+            return;
+
         try
         {
             var processCollection = Process.GetProcesses();

@@ -9,6 +9,7 @@ public abstract class BaseBeatSaberHandler
     public abstract SharedStatus GetCurrentStatus();
     public abstract SharedStatus GetLastCompletedStatus();
     internal abstract bool GetIsRunning();
+    internal abstract void Disconnect();
 
     public void HandleFile(string fileName, long RecordingLength, SharedStatus sharedStatus, Program program)
     {

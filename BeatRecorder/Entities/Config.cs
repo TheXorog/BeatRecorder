@@ -4,6 +4,8 @@ namespace BeatRecorder.Entities;
 
 internal class Config
 {
+    internal Config Clone() => (Config)this.MemberwiseClone();
+
     /// <summary>
     /// Instructions to go to the repository for help
     /// </summary>

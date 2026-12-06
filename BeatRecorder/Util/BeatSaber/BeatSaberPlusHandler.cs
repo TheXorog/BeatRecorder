@@ -169,8 +169,19 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
         }
     }
 
+    private bool stopped = false;
+
+    internal override void Disconnect()
+    {
+        this.stopped = true;
+        this.socket?.Dispose();
+    }
+
     private void Disconnected(DisconnectionInfo msg)
     {
+        if (this.stopped)
+            return;
+
         try
         {
             var processCollection = Process.GetProcesses();

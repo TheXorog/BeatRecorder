@@ -92,6 +92,7 @@ public partial class InfoWindow : Window
                 Dispatcher.UIThread.Post(() =>
                 {
                     this.Warning.Text = warning;
+                    this.Topmost = this.program.LoadedConfig.DisplayUITopmost;
 
                     this.ObsChip.Background = obsRecording ? Brushes.Orange : obsRunning ? Brushes.DarkGreen : Brushes.DarkRed;
                     this.ObsChipText.Text = obsRecording ? "(REC) OBS" : "OBS";

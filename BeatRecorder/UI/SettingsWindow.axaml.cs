@@ -170,7 +170,7 @@ public partial class SettingsWindow : Window
         File.WriteAllText("Settings.json", JsonConvert.SerializeObject(this.config, Formatting.Indented));
         _logger.LogDebug("Settings updated via GUI");
 
-        // Config is only read at startup
-        UiHost.Restart();
+        this.program.ApplyConfig(this.config);
+        this.Close();
     }
 }

@@ -191,8 +191,20 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
             this.CurrentMaxCombo = _status.Combo;
     }
 
+    private bool stopped = false;
+
+    internal override void Disconnect()
+    {
+        this.stopped = true;
+        this.mainSocket?.Dispose();
+        this.dataSocket?.Dispose();
+    }
+
     private void Disconnected(DisconnectionInfo msg)
     {
+        if (this.stopped)
+            return;
+
         try
         {
             var processCollection = Process.GetProcesses();
