@@ -2,7 +2,7 @@
 
 <p align="center"><img src="./BeatRecorder/Assets/Icon.png" width=250 align="center"></p>
 <p align="center" style="font-weight:bold;">Easily record your BeatSaber gameplay!</p>
-<p align="center"><a href="https://github.com/TheXorog/BeatRecorder/releases/latest"><img src="BeatRecorder/Assets/DownloadButton.svg" width="440" alt="Download the latest BeatRecorder release"></a></p>
+<p align="center"><a href="https://github.com/TheXorog/BeatRecorder/releases"><img src="BeatRecorder/Assets/DownloadButton.svg" width="440" alt="Download the latest BeatRecorder release"></a></p>
 
 ## What is BeatRecorder?
 
