@@ -3,6 +3,7 @@ using BeatRecorder.Util;
 using BeatRecorder.Util.BeatSaber;
 using BeatRecorder.Util.OBS;
 using BeatRecorder.Util.OpenVR;
+using BeatRecorder.UI;
 using System.Reflection;
 using Xorog.Logger;
 
@@ -22,14 +23,51 @@ public class Program
 
     public SteamNotifications steamNotifications { get; set; } = null;
 
-    public UIHandler GUI { get; set; } = null;
+    internal UiHost UI { get; private set; } = null;
+
+    /// <summary>
+    /// True from the moment the GUI is about to start until it failed to start or was closed
+    /// </summary>
+    internal bool UiActive { get; private set; } = false;
+
+    /// <summary>
+    /// Set when a newer release exists, shown in the GUI
+    /// </summary>
+    internal string UpdateNotice { get; private set; } = "";
+
+    private readonly ManualResetEventSlim ConfigLoaded = new(false);
 
 
+    [STAThread]
     static void Main(string[] args)
     {
         Program program = new();
 
-        program.MainAsync(args).GetAwaiter().GetResult();
+        var core = Task.Run(() => program.MainAsync(args));
+
+        // MainAsync exits the process itself if the config is unusable
+        program.ConfigLoaded.Wait();
+
+        // Avalonia has to own the main thread
+        if (program.LoadedConfig.DisplayUI)
+        {
+            program.UI = new UiHost(program);
+            program.UiActive = true;
+
+            try
+            {
+                program.UI.Run(args);
+                _logger.LogDebug("GUI closed");
+                Environment.Exit(0);
+            }
+            catch (Exception ex)
+            {
+                program.UiActive = false;
+                _logger.LogError("Failed to start the GUI, continuing in the console", ex);
+            }
+        }
+
+        core.GetAwaiter().GetResult();
     }
 
     private async Task MainAsync(string[] args)
@@ -77,6 +115,7 @@ public class Program
             _logger.AddBlacklist(Environment.MachineName);
 
             _logger.LogInfo("Settings loaded");
+            this.ConfigLoaded.Set();
             _logger.LogDebug($"{JsonConvert.SerializeObject(this.LoadedConfig)}");
         }
         catch (Exception ex)
@@ -95,9 +134,6 @@ public class Program
                          $"Current Directory: {Environment.CurrentDirectory}\n" +
                          $"Base Directory: {AppDomain.CurrentDomain.BaseDirectory}\n" +
                          $"Commandline: {Environment.CommandLine}\n");
-
-        if (this.LoadedConfig.DisplayUI)
-            this.GUI = UIHandler.Initialize(this);
 
         _ = Task.Run(() =>
         {
@@ -149,7 +185,7 @@ public class Program
                             $"\n\nWhat changed in the new version:\n\n" +
                             $"{repo.Body}\n");
 
-                    _ = Task.Run(() => this.GUI.ShowNotification($"You're running an outdated version of BeatRecorder.\nVersion {repo.TagName} is available.\n\n{repo.Body}", "New version available", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning));
+                    this.UpdateNotice = $"Version {repo.TagName} is available.";
                 }
             }
             catch (Exception ex)
@@ -216,7 +252,6 @@ public class Program
                 }
                 case "beatsaberplus":
                 {
-                    _ = Task.Run(() => this.GUI.ShowNotification("BeatSaberPlus Integration is currently incomplete. Filenames will always appear as if you finished the song.", "Warning", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning));
                     _logger.LogFatal("BeatSaberPlus Integration is currently incomplete. BSP does not provide a way of knowing if a song was failed or finished, making filenames always seem like the song was finished.");
                     _logger.LogFatal("To continue anyways, wait 10 seconds.");
                     await Task.Delay(10000);

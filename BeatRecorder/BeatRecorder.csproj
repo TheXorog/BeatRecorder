@@ -27,6 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AvaloniaResource Include="Assets\Icon.png" />
     <Content Include="Assets\Icon.ico" />
   </ItemGroup>
 
@@ -35,6 +36,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Octokit" Version="10.0.0" />
     <PackageReference Include="System.Drawing.Common" Version="8.0.2" />
@@ -44,7 +48,6 @@
   <ItemGroup>
     <ProjectReference Include="Dependencies\Xorog.Logger\Xorog.Logger.csproj" />
     <ProjectReference Include="Dependencies\Xorog.UniversalExtensions\Xorog.UniversalExtensions.csproj" />
-    <ProjectReference Include="..\BeatRecorderUI\BeatRecorderUI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

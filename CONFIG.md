@@ -3,9 +3,8 @@
 - `ConsoleLogLevel` - _This will determines what log level is displayed inside the console._
 - `Mod` - _Controls what mod you want to use to connect to Beat Saber._
     - Valid options are: `http-status`, `datapuller`, `beatsaberplus`
-- `DisplayUI` - _Whether to display the Graphical User Interface. **Windows only.**_
-- `DisplayUITopmost` - _Whether to display the Graphical User Interface always on top. **Windows only.**_
-- `HideConsole` - _Whether to hide the console entirely upon launching the GUI._
+- `DisplayUI` - _Whether to display the graphical user interface. Falls back to the console if it can't start._
+- `DisplayUITopmost` - _Whether the graphical user interface stays on top of other windows._
 - `AutomaticRecording` - _Whether to atuomatically record._
 - `DisplaySteamNotifications` - _Whether to show Steam Notifications through OpenVR. **Windows only.**_
 - `BeatSaberUrl` - _The ip address of the host that runs Beat Saber._

@@ -30,11 +30,6 @@ internal class Config
     public bool DisplayUITopmost { get; set; } = true;
 
     /// <summary>
-    /// Whether the Console should be hidden entirely or just minimized upon loading the GUI
-    /// </summary>
-    public bool HideConsole { get; set; } = true;
-
-    /// <summary>
     /// Record automatically
     /// </summary>
     public bool AutomaticRecording { get; set; } = true;

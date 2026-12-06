@@ -150,12 +150,9 @@ internal class LegacyObsHandler : BaseObsHandler
             {
                 if (this.Program.LoadedConfig.OBSPassword.IsNullOrWhiteSpace())
                 {
-                    if (this.Program.LoadedConfig.DisplayUI)
+                    if (this.Program.UiActive)
                     {
-                        Thread.Sleep(3000);
-
-                        this.Program.GUI.ShowNotification("A password is required to log into your obs websocket.", "Error", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
-                        this.Program.GUI.ShowSettings(true);
+                        this.Program.UI.ShowSettings(true);
                         return;
                     }
 

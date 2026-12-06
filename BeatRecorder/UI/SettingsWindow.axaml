@@ -1,0 +1,79 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BeatRecorder.UI.SettingsWindow"
+        Title="BeatRecorder Settings"
+        Icon="avares://BeatRecorder/Assets/Icon.png"
+        Width="420" Height="760"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="*,Auto" Margin="12">
+    <ScrollViewer Grid.Row="0">
+      <StackPanel Spacing="6" Margin="0,0,12,0">
+        <TextBlock Text="Mod" />
+        <ComboBox x:Name="ModBox" HorizontalAlignment="Stretch" SelectionChanged="ModBox_SelectionChanged">
+          <ComboBoxItem Content="http-status" />
+          <ComboBoxItem Content="datapuller" />
+          <ComboBoxItem Content="beatsaberplus" />
+        </ComboBox>
+
+        <TextBlock Text="OBS Websocket Password" Margin="0,8,0,0" />
+        <TextBox x:Name="ObsPasswordBox" PasswordChar="*" />
+
+        <TextBlock Text="File Format" Margin="0,8,0,0" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <TextBox x:Name="FileFormatBox" Grid.Column="0" />
+          <Button x:Name="PlaceholderButton" Grid.Column="1" Content="Insert.." />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="6" Margin="0,8,0,0">
+          <TextBlock Grid.Column="0" Text="Stop Recording Delay" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="StopDelayBox" Grid.Column="1" Minimum="0" Maximum="3600" FormatString="0" />
+          <TextBlock Grid.Column="2" Text="seconds" VerticalAlignment="Center" />
+        </Grid>
+        <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="6">
+          <TextBlock Grid.Column="0" Text="Delete recording if shorter than" VerticalAlignment="Center" />
+          <NumericUpDown x:Name="DeleteShorterBox" Grid.Column="1" Minimum="0" Maximum="3600" FormatString="0" />
+          <TextBlock Grid.Column="2" Text="seconds" VerticalAlignment="Center" />
+        </Grid>
+
+        <CheckBox x:Name="DeleteQuitCheck" Content="Delete recording if song was quit" Margin="0,8,0,0" />
+        <CheckBox x:Name="DeleteQuitSoftFailedCheck" Content="Delete recording if song was quit after soft-failing" />
+        <CheckBox x:Name="DeleteFailedCheck" Content="Delete recording if song was failed" />
+        <CheckBox x:Name="DeleteSoftFailedCheck" Content="Delete recording if soft-failed" />
+
+        <TextBlock Text="Menu Scene (exact name)" Margin="0,8,0,0" />
+        <TextBox x:Name="MenuSceneBox" PlaceholderText="Don't switch scene when going into the menu" />
+        <TextBlock Text="Ingame Scene (exact name)" />
+        <TextBox x:Name="IngameSceneBox" PlaceholderText="Don't switch scene when going ingame" />
+        <TextBlock Text="Pause Scene (exact name)" />
+        <TextBox x:Name="PauseSceneBox" PlaceholderText="Don't switch scene when pausing the game" />
+
+        <CheckBox x:Name="PauseOnIngamePauseCheck" Content="Pause recording if game is paused" Margin="0,8,0,0" />
+        <CheckBox x:Name="SteamNotificationsCheck" Content="Display Steam Notifications (Experimental, Windows only)" />
+        <CheckBox x:Name="TopmostCheck" Content="Always display BeatRecorder on top" />
+
+        <Expander Header="Advanced" Margin="0,8,0,0">
+          <StackPanel Spacing="6" Margin="0,6,0,0">
+            <TextBlock Text="Only change these if you know what you're doing." Foreground="Orange" TextWrapping="Wrap" />
+            <TextBlock Text="Beat Saber IP" />
+            <TextBox x:Name="BeatSaberIpBox" />
+            <TextBlock Text="Beat Saber Port" />
+            <TextBox x:Name="BeatSaberPortBox" />
+            <TextBlock Text="OBS Websocket IP" />
+            <TextBox x:Name="ObsIpBox" />
+            <TextBlock Text="OBS Websocket Port" />
+            <TextBox x:Name="ObsPortBox" />
+            <TextBlock Text="(Legacy) OBS Websocket Port" />
+            <TextBox x:Name="ObsLegacyPortBox" />
+            <CheckBox x:Name="DisplayUiCheck" Content="Display Graphical User Interface" />
+            <CheckBox x:Name="AutomaticRecordingCheck" Content="Automatically record" />
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6" Margin="0,12,0,0">
+      <Button x:Name="CancelButton" Content="Cancel" Click="Cancel_Click" />
+      <Button Classes="accent" Content="Save" Click="Save_Click" />
+    </StackPanel>
+  </Grid>
+</Window>
