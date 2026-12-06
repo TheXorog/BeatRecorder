@@ -2,10 +2,16 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
     <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <!-- Non-Windows runtimes can't use the -windows target (build.sh passes -r linux-x64) -->
+    <TargetFramework Condition="!$(RuntimeIdentifier.StartsWith('win'))">net10.0</TargetFramework>
     <SelfContained>true</SelfContained>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- Publish only. Partial trimming skips libraries that aren't trim-safe (Newtonsoft.Json, Octokit) -->
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
     <StartupObject>BeatRecorder.Program</StartupObject>
     <Nullable>disable</Nullable>
     <ApplicationIcon>Assets\Icon.ico</ApplicationIcon>
