@@ -26,8 +26,9 @@ BeatRecorder starts and stops your gameplay recording for you. It watches Beat S
 <details>
 <summary>Show screenshots</summary>
 
-<p align="center"><img src="docs/images/status.png" width="480" alt="Status window"></p>
-<p align="center"><img src="docs/images/history.png" width="300" alt="History"> <img src="docs/images/settings.png" width="300" alt="Settings"></p>
+<p align="center"><img src="docs/images/status.png" width="420" alt="Status window"></p>
+<p align="center"><img src="docs/images/history.png" width="280" alt="History"> <img src="docs/images/settings-obs.png" width="280" alt="Settings with OBS"> <img src="docs/images/settings.png" width="280" alt="Settings with GPU Screen Recorder"></p>
+<p align="center"><img src="docs/images/wizard-welcome.png" width="220" alt="Setup wizard: welcome"> <img src="docs/images/wizard-mod.png" width="220" alt="Setup wizard: mod"> <img src="docs/images/wizard-recorder.png" width="220" alt="Setup wizard: recorder"> <img src="docs/images/wizard-done.png" width="220" alt="Setup wizard: summary"></p>
 <p align="center"><img src="docs/images/files.png" width="600" alt="A recording named by the file format"></p>
 
 </details>
