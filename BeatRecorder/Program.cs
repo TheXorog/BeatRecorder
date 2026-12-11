@@ -11,7 +11,7 @@ namespace BeatRecorder;
 
 public class Program
 {
-    public static string Version = "3.0.0";
+    public static string Version = "3.0.0-RC2";
 
     public bool RunningPrerelease = false;
 
