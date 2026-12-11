@@ -89,7 +89,7 @@ public class Program
         {
             await Task.Delay(1000);
 
-            if (Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Assembly.GetEntryAssembly().Location)).Length > 1)
+            if (Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName).Length > 1)
             {
                 Log.Error("Only one instance of this application is allowed");
                 await Task.Delay(1000);
