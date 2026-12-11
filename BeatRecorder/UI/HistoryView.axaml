@@ -2,33 +2,72 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:BeatRecorder.UI"
              x:Class="BeatRecorder.UI.HistoryView">
+  <UserControl.Styles>
+    <!-- The card is the row, Fluent's own highlight would draw a second box behind it -->
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </UserControl.Styles>
+
   <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
       <TextBlock x:Name="CountText" Grid.Column="0" Classes="muted" VerticalAlignment="Center" />
-      <Button Grid.Column="1" Classes="subtle" Content="Clear" Click="Clear_Click" />
+      <Button x:Name="ClearButton" Grid.Column="1" Classes="subtle" IsEnabled="False">
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconDeleteSweep}" /><TextBlock Text="Clear" /></StackPanel>
+        <Button.Flyout>
+          <Flyout>
+            <StackPanel Spacing="10">
+              <TextBlock Text="Clear the whole history? Recordings on disk are not touched." TextWrapping="Wrap" MaxWidth="240" />
+              <Button Classes="accent" HorizontalAlignment="Right" Click="Clear_Click" Content="Clear" />
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
     </Grid>
 
-    <TextBlock x:Name="EmptyText" Grid.Row="1" Text="Nothing recorded yet." Classes="muted" Margin="4" />
+    <StackPanel x:Name="EmptyText" Grid.Row="1" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center">
+      <PathIcon Data="{StaticResource IconHistory}" Width="48" Height="48" Foreground="{StaticResource MutedBrush}" Opacity="0.6" />
+      <TextBlock Text="Nothing recorded yet." Classes="muted" HorizontalAlignment="Center" />
+    </StackPanel>
 
     <ListBox x:Name="Rows" Grid.Row="1" Background="Transparent" Padding="0">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="ui:HistoryRow">
-          <Border Classes="card" Padding="10">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-              <StackPanel Grid.Column="0" Spacing="2">
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Subtitle}" Classes="caption" TextTrimming="CharacterEllipsis" />
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                  <TextBlock Text="{Binding Result}" FontSize="12" />
-                  <TextBlock Text="{Binding Detail}" Classes="caption" VerticalAlignment="Center" />
+          <Border Classes="card" Padding="0">
+            <StackPanel>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="7">
+                <StackPanel Grid.Column="0" Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Subtitle}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                  <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                    <PathIcon Data="{Binding ResultIcon}" Foreground="{Binding ResultBrush}" Opacity="0.75" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Result}" FontSize="12" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Detail}" Classes="caption" VerticalAlignment="Center" />
+                  </StackPanel>
                 </StackPanel>
-              </StackPanel>
-              <StackPanel Grid.Column="1" Spacing="4" HorizontalAlignment="Right">
-                <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="12" HorizontalAlignment="Right" />
-                <TextBlock Text="{Binding When}" Classes="caption" HorizontalAlignment="Right" />
-                <Button Classes="subtle" Content="Show file" IsVisible="{Binding CanOpen}" Tag="{Binding File}" Click="Show_Click" Padding="8,2" HorizontalAlignment="Right" />
-              </StackPanel>
-            </Grid>
+                <StackPanel Grid.Column="1" Spacing="4" HorizontalAlignment="Right">
+                  <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+                    <PathIcon Data="{Binding StatusIcon}" Foreground="{Binding StatusBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="12" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding When}" Classes="caption" HorizontalAlignment="Right" />
+                  <TextBlock Text="{Binding Ago}" Classes="caption" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Grid>
+
+              <Border IsVisible="{Binding CanOpen}" BorderThickness="0,1,0,0" BorderBrush="{StaticResource CardBorderBrush}">
+                <Grid ColumnDefinitions="*,Auto,*">
+                  <Button Classes="footer" CornerRadius="0,0,0,9" Tag="{Binding File}" Click="Show_Click"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource IconFolderOpen}" /><TextBlock Text="Show file" FontSize="12" /></StackPanel></Button>
+                  <Border Grid.Column="1" Width="1" Background="{StaticResource CardBorderBrush}" />
+                  <Button Grid.Column="2" Classes="footer" CornerRadius="0,0,9,0" Tag="{Binding File}" Click="Open_Click"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource IconOpenInNew}" /><TextBlock Text="Open file" FontSize="12" /></StackPanel></Button>
+                </Grid>
+              </Border>
+            </StackPanel>
           </Border>
         </DataTemplate>
       </ListBox.ItemTemplate>

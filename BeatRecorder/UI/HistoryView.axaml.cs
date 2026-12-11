@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Brush = Avalonia.Media.IBrush;
+using Geometry = Avalonia.Media.Geometry;
 
 namespace BeatRecorder.UI;
 
@@ -23,17 +24,22 @@ public partial class HistoryView : UserControl
         this.Reload();
     }
 
-    private static Brush StatusBrush(string action)
-        => Avalonia.Application.Current.TryFindResource(action switch { "Deleted" => "RecBrush", "Error" => "BadBrush", _ => "OkBrush" }, out var brush) ? brush as Brush : null;
+    private static Brush BrushOf(string key)
+        => Avalonia.Application.Current.TryFindResource(key, out var brush) ? brush as Brush : null;
+
+    private static Geometry IconOf(string key)
+        => Avalonia.Application.Current.TryFindResource(key, out var icon) ? icon as Geometry : null;
+
+    private static string Plural(int count, string unit) => $"{count} {unit}{(count == 1 ? "" : "s")} ago";
 
     private static string Ago(DateTime time)
     {
         var span = DateTime.Now - time;
 
         return span.TotalMinutes < 1 ? "just now"
-            : span.TotalHours < 1 ? $"{(int)span.TotalMinutes} min ago"
-            : span.TotalDays < 1 ? $"{(int)span.TotalHours} h ago"
-            : time.ToString("dd.MM. HH:mm");
+            : span.TotalHours < 1 ? Plural((int)span.TotalMinutes, "minute")
+            : span.TotalDays < 1 ? Plural((int)span.TotalHours, "hour")
+            : Plural((int)span.TotalDays, "day");
     }
 
     private void Reload()
@@ -46,16 +52,33 @@ public partial class HistoryView : UserControl
             Result: x.Result,
             Detail: x.Result == "Finished" || x.Result == "Soft-failed" ? $"{x.Rank} · {x.Accuracy}% · {x.MaxCombo}x · {x.Misses} misses" : $"{x.Seconds}s recorded",
             Status: x.Action,
-            StatusBrush: StatusBrush(x.Action),
-            When: Ago(x.Time),
+            StatusBrush: BrushOf(x.Action switch { "Deleted" => "RecBrush", "Error" => "BadBrush", _ => "OkBrush" }),
+            StatusIcon: IconOf(x.Action switch { "Deleted" => "IconDelete", "Error" => "IconError", _ => "IconCheckCircle" }),
+            ResultBrush: BrushOf(x.Result switch { "Finished" => "OkBrush", "Failed" => "BadBrush", _ => "RecBrush" }),
+            ResultIcon: IconOf(x.Result switch { "Finished" => "IconFlag", "Failed" => "IconCancel", "Soft-failed" => "IconWarning", _ => "IconExitToApp" }),
+            When: x.Time.ToString("d MMM yyyy, HH:mm"),
+            Ago: Ago(x.Time),
             File: x.File,
             CanOpen: !x.File.IsNullOrWhiteSpace() && File.Exists(x.File))).ToList();
 
         this.CountText.Text = entries.Length == 0 ? "" : $"{entries.Length} recent recording{(entries.Length == 1 ? "" : "s")}";
         this.EmptyText.IsVisible = entries.Length == 0;
+        this.ClearButton.IsEnabled = entries.Length > 0;
     }
 
-    private void Clear_Click(object sender, RoutedEventArgs e) => this.history.Clear();
+    private void Clear_Click(object sender, RoutedEventArgs e)
+    {
+        this.ClearButton.Flyout?.Hide();
+        this.history.Clear();
+    }
+
+    private void Open_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is not string file || !File.Exists(file))
+            return;
+
+        _ = Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+    }
 
     private void Show_Click(object sender, RoutedEventArgs e)
     {
@@ -67,4 +90,4 @@ public partial class HistoryView : UserControl
     }
 }
 
-internal record HistoryRow(string Title, string Subtitle, string Result, string Detail, string Status, Brush StatusBrush, string When, string File, bool CanOpen);
+internal record HistoryRow(string Title, string Subtitle, string Result, string Detail, string Status, Brush StatusBrush, Geometry StatusIcon, Brush ResultBrush, Geometry ResultIcon, string When, string Ago, string File, bool CanOpen);
