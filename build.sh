@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes single-file, self-contained builds for Windows and Linux into ./publish and opens the folder.
+# Publishes single-file, self-contained builds for Windows and Linux into ./publish as BeatRecorder-<version>-<rid>[.exe] and opens the folder.
 # Usage: ./build.sh [--win] [--linux] [--no-open]   (no platform flag builds both)
 set -euo pipefail
 
@@ -18,19 +18,23 @@ done
 [[ ${#rids[@]} -eq 0 ]] && rids=(win-x64 linux-x64)
 
 out="$PWD/publish"
+version=$(sed -n 's/.*Version = "\([^"]*\)".*/\1/p' BeatRecorder/Program.cs | head -1)
+[[ -n "$version" ]] || { echo "Version not found in Program.cs" >&2; exit 1; }
 
 for rid in "${rids[@]}"; do
   echo "==> $rid"
-  rm -rf "$out/$rid"
+  tmp="$out/.tmp-$rid"
+  rm -rf "$tmp"
   dotnet publish BeatRecorder/BeatRecorder.csproj \
     -c Release -r "$rid" \
     -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false \
     -p:EnableWindowsTargeting=true \
-    -o "$out/$rid"
+    -o "$tmp"
+  ext=""
+  [[ $rid == win-* ]] && ext=".exe"
+  mv -f "$tmp/BeatRecorder$ext" "$out/BeatRecorder-$version-$rid$ext"
+  rm -rf "$tmp"
 done
-
-# Native SkiaSharp symbols get copied along and weigh 100 MB
-find "$out" -name "*.pdb" -delete
 
 echo "Done: $out"
 if [[ $open == 1 ]]; then
