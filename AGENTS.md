@@ -22,6 +22,7 @@ BeatRecorder/                 Main app (exe)
   Enums/, Global.cs           Enums; global usings (add new shared usings here)
   Dependencies/               Git submodule Xorog.UniversalExtensions (from git.fortunevale.de; read only here, change upstream)
 CONFIG.md, README.md          User docs
+TODO.md                       Planned work, remove them when done
 .github/workflows/            CI: build.sh per platform, artifacts per commit
 ```
 
