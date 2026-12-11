@@ -154,49 +154,61 @@ public class Program
 
         _ = Task.Run(async () =>
         {
-            try
-            {
-                var github = new GitHubClient(new ProductHeaderValue("BeatRecorderUpdateCheck"));
-                var releases = await github.Repository.Release.GetAll("TheXorog", "BeatRecorder");
-
 #if DEBUG
-                Version += "-dev";
+            Version += "-dev";
 #endif
 
-                this.RunningPrerelease = (Version.Contains("dev", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("rc", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("beta", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("alpha", StringComparison.CurrentCultureIgnoreCase));
+            this.RunningPrerelease = (Version.Contains("dev", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("rc", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("beta", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("alpha", StringComparison.CurrentCultureIgnoreCase));
 
-                if (this.RunningPrerelease)
-                    _logger.LogWarn("You're running a pre-release version of BeatRecorder. If you find any bugs, please report them at https://github.com/TheXorog/BeatRecorder");
+            if (this.RunningPrerelease)
+                _logger.LogWarn("You're running a pre-release version of BeatRecorder. If you find any bugs, please report them at https://github.com/TheXorog/BeatRecorder");
 
-                // Newest eligible release by version, not by list order
-                Release repo = null;
+            var github = new GitHubClient(new ProductHeaderValue("BeatRecorderUpdateCheck"));
+            string announced = null;
 
-                foreach (var rel in releases)
-                {
-                    if (rel.Prerelease && !this.RunningPrerelease)
-                        continue;
-
-                    if (repo is null || IsNewer(rel.TagName, repo.TagName))
-                        repo = rel;
-                }
-
-                if (repo is null)
-                    throw new Exception("Failed to get latest version.");
-
-                _logger.LogInfo($"Current latest release is \"{repo.TagName}\". You're currently running: \"{Version}\"");
-
-                if (IsNewer(repo.TagName, Version) && !Version.Contains("dev"))
-                {
-                    _logger.LogFatal($"You're running an outdated version of BeatRecorder, please update at https://github.com/TheXorog/BeatRecorder/releases/latest." +
-                            $"\n\nWhat changed in the new version:\n\n" +
-                            $"{repo.Body}\n");
-
-                    this.UpdateNotice = $"Version {repo.TagName} is available.";
-                }
-            }
-            catch (Exception ex)
+            // Rechecked hourly for long-running sessions; the log only announces each version once
+            while (true)
             {
-                _logger.LogError($"Unable to get latest version", ex);
+                try
+                {
+                    var releases = await github.Repository.Release.GetAll("TheXorog", "BeatRecorder");
+
+                    // Newest eligible release by version, not by list order
+                    Release repo = null;
+
+                    foreach (var rel in releases)
+                    {
+                        if (rel.Prerelease && !this.RunningPrerelease)
+                            continue;
+
+                        if (repo is null || IsNewer(rel.TagName, repo.TagName))
+                            repo = rel;
+                    }
+
+                    if (repo is null)
+                        throw new Exception("Failed to get latest version.");
+
+                    if (announced is null)
+                        _logger.LogInfo($"Current latest release is \"{repo.TagName}\". You're currently running: \"{Version}\"");
+
+                    if (IsNewer(repo.TagName, Version) && !Version.Contains("dev"))
+                    {
+                        if (announced != repo.TagName)
+                            _logger.LogFatal($"You're running an outdated version of BeatRecorder, please update at https://github.com/TheXorog/BeatRecorder/releases/latest." +
+                                    $"\n\nWhat changed in the new version:\n\n" +
+                                    $"{repo.Body}\n");
+
+                        this.UpdateNotice = $"Version {repo.TagName} is available.";
+                    }
+
+                    announced = repo.TagName;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"Unable to get latest version", ex);
+                }
+
+                await Task.Delay(TimeSpan.FromMinutes(60));
             }
         });
 
