@@ -7,7 +7,7 @@
     <!-- Non-Windows runtimes can't use the -windows target (build.sh passes -r linux-x64) -->
     <TargetFramework Condition="!$(RuntimeIdentifier.StartsWith('win'))">net10.0</TargetFramework>
     <SelfContained>true</SelfContained>
-    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- Publish only. Partial trimming skips libraries that aren't trim-safe (Newtonsoft.Json, Octokit) -->
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishTrimmed>true</PublishTrimmed>
