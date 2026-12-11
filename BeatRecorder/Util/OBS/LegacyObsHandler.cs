@@ -26,7 +26,7 @@ internal class LegacyObsHandler : BaseObsHandler
 
     internal static BaseObsHandler Initialize(Program program)
     {
-        _logger.LogInfo("Initializing Connection to OBS..");
+        Log.Information("Initializing Connection to OBS..");
 
         LegacyObsHandler obsHandler = new()
         {
@@ -56,10 +56,10 @@ internal class LegacyObsHandler : BaseObsHandler
         while (!obsHandler.socket.IsRunning)
             Thread.Sleep(50);
 
-        _logger.LogInfo("Connection with OBS established.");
+        Log.Information("Connection with OBS established.");
 
         var message = new GetAuthRequiredRequest(obsHandler.RequiredAuthenticationGuid).Build();
-        _logger.LogTrace(message);
+        Log.Verbose("{Message}", message);
 
         _ = obsHandler.socket.Send(message);
 
@@ -88,7 +88,7 @@ internal class LegacyObsHandler : BaseObsHandler
 
         if (this.Program.LoadedConfig.MininumWaitUntilRecordingCanStart < 200 || this.Program.LoadedConfig.MininumWaitUntilRecordingCanStart > 2000)
         {
-            _logger.LogWarn("MininumWaitUntilRecordingCanStart was reset to 800. Allowed range for value is between 200 and 2000");
+            Log.Warning("MininumWaitUntilRecordingCanStart was reset to 800. Allowed range for value is between 200 and 2000");
             this.Program.LoadedConfig.MininumWaitUntilRecordingCanStart = 800;
         }
 
@@ -109,7 +109,7 @@ internal class LegacyObsHandler : BaseObsHandler
         {
             if (this.Program.LoadedConfig.StopRecordingDelay < 0 || this.Program.LoadedConfig.StopRecordingDelay > 20)
             {
-                _logger.LogWarn("StopRecordingDelay was reset to 5. Allowed range for value is between 0 and 20");
+                Log.Warning("StopRecordingDelay was reset to 5. Allowed range for value is between 0 and 20");
                 this.Program.LoadedConfig.StopRecordingDelay = 5;
             }
 
@@ -150,7 +150,7 @@ internal class LegacyObsHandler : BaseObsHandler
 
     private async Task MessageReceived(ResponseMessage msg)
     {
-        _logger.LogTrace(msg.Text);
+        Log.Verbose("{Text}", msg.Text);
         var Message = JsonConvert.DeserializeObject<ObsResponse>(msg.Text);
 
         if (Message.MessageId == this.RequiredAuthenticationGuid)
@@ -171,7 +171,7 @@ internal class LegacyObsHandler : BaseObsHandler
                     }
 
                     await Task.Delay(1000);
-                    _logger.LogInfo("A password is required to log into your obs websocket.");
+                    Log.Information("A password is required to log into your obs websocket.");
                     await Task.Delay(1000);
                     Console.Write("> ");
 
@@ -198,7 +198,7 @@ internal class LegacyObsHandler : BaseObsHandler
                         }
                         else if (key == ConsoleKey.Escape)
                         {
-                            _logger.LogError("Cancelled password input. Cannot continue without.");
+                            Log.Error("Cancelled password input. Cannot continue without.");
                             await Task.Delay(1000);
                             Environment.Exit(0);
                             return;
@@ -216,7 +216,7 @@ internal class LegacyObsHandler : BaseObsHandler
                         {
                             key = ConsoleKey.A;
 
-                            _logger.LogWarn("Do you want to save this password in the config? (THIS WILL STORE THE PASSWORD IN PLAIN-TEXT, THIS CAN BE ACCESSED BY ANYONE WITH ACCESS TO YOUR FILES. THIS IS NOT RECOMMENDED!)");
+                            Log.Warning("Do you want to save this password in the config? (THIS WILL STORE THE PASSWORD IN PLAIN-TEXT, THIS CAN BE ACCESSED BY ANYONE WITH ACCESS TO YOUR FILES. THIS IS NOT RECOMMENDED!)");
                             while (key != ConsoleKey.Enter || key != ConsoleKey.Escape || key != ConsoleKey.Y || key != ConsoleKey.N)
                             {
                                 await Task.Delay(1000);
@@ -228,14 +228,14 @@ internal class LegacyObsHandler : BaseObsHandler
 
                                 if (key == ConsoleKey.Escape)
                                 {
-                                    _logger.LogWarn("Cancelled. Press any key to exit.");
+                                    Log.Warning("Cancelled. Press any key to exit.");
                                     _ = Console.ReadKey();
                                     Environment.Exit(0);
                                     return;
                                 }
                                 else if (key == ConsoleKey.Y)
                                 {
-                                    _logger.LogInfo("Your password is now saved in the Settings.json.");
+                                    Log.Information("Your password is now saved in the Settings.json.");
                                     this.Program.LoadedConfig.OBSPassword = Password;
                                     this.Program.LoadedConfig.AskToSaveOBSPassword = true;
 
@@ -244,8 +244,8 @@ internal class LegacyObsHandler : BaseObsHandler
                                 }
                                 else if (key == ConsoleKey.N || key == ConsoleKey.Enter)
                                 {
-                                    _logger.LogInfo("Your password will not be saved. This wont be asked in the future.");
-                                    _logger.LogInfo("To re-enable this prompt, set AskToSaveOBSPassword to true in the Settings.json.");
+                                    Log.Information("Your password will not be saved. This wont be asked in the future.");
+                                    Log.Information("To re-enable this prompt, set AskToSaveOBSPassword to true in the Settings.json.");
                                     this.Program.LoadedConfig.OBSPassword = "";
                                     this.Program.LoadedConfig.AskToSaveOBSPassword = false;
 
@@ -259,7 +259,7 @@ internal class LegacyObsHandler : BaseObsHandler
                     }
                 }
 
-                _logger.LogInfo("Connection with OBS requires authentication. Attempting log in..");
+                Log.Information("Connection with OBS requires authentication. Attempting log in..");
 
                 var secret = Extensions.HashEncode(this.Program.LoadedConfig.OBSPassword + required.salt);
                 var authResponse = Extensions.HashEncode(secret + required.challenge);
@@ -271,21 +271,21 @@ internal class LegacyObsHandler : BaseObsHandler
         {
             if (Message.Status == "ok")
             {
-                _logger.LogInfo("Authentication with OBS successful.");
+                Log.Information("Authentication with OBS successful.");
                 this.Program.steamNotifications?.SendNotification("Connected to OBS", 1000, MessageType.INFO);
                 this.RequestScenes();
             }
             else
             {
-                _logger.LogError("Failed to authenticate with OBS. Please check your password or wait a few seconds to automatically retry authenticating.");
+                Log.Error("Failed to authenticate with OBS. Please check your password or wait a few seconds to automatically retry authenticating.");
                 _ = await this.socket.Stop(WebSocketCloseStatus.NormalClosure, "Shutting down");
 
                 await Task.Delay(2000);
-                _logger.LogInfo("Re-trying authentication with OBS..");
+                Log.Information("Re-trying authentication with OBS..");
                 await this.socket.Start();
 
                 var message = new GetAuthRequiredRequest(this.RequiredAuthenticationGuid).Build();
-                _logger.LogTrace(message);
+                Log.Verbose("{Message}", message);
             }
         }
         else if (Message.MessageId == GetSceneListRequest.Id)
@@ -298,7 +298,7 @@ internal class LegacyObsHandler : BaseObsHandler
         }
         else
         {
-            _logger.LogTrace($"Received unknown message id: {Message.MessageId}");
+            Log.Verbose("Received unknown message id: {MessageId}", Message.MessageId);
         }
 
         if (Message.UpdateType is null)
@@ -323,7 +323,7 @@ internal class LegacyObsHandler : BaseObsHandler
 
             this.IsRecording = true;
 
-            _logger.LogInfo("Recording started.");
+            Log.Information("Recording started.");
 
             while (this.IsRecording)
             {
@@ -342,12 +342,12 @@ internal class LegacyObsHandler : BaseObsHandler
             this.IsRecording = false;
             this.IsPaused = false;
 
-            _logger.LogInfo("Recording stopped.");
+            Log.Information("Recording stopped.");
 
             if (this.ManualRecording)
             {
                 this.ManualRecording = false;
-                _logger.LogInfo("Manual recording left untouched.");
+                Log.Information("Manual recording left untouched.");
                 return;
             }
 
@@ -360,7 +360,7 @@ internal class LegacyObsHandler : BaseObsHandler
 
             this.IsPaused = true;
 
-            _logger.LogInfo("Recording paused.");
+            Log.Information("Recording paused.");
         }
         else if (Message.UpdateType == "RecordingResumed")
         {
@@ -368,11 +368,11 @@ internal class LegacyObsHandler : BaseObsHandler
 
             this.IsPaused = false;
 
-            _logger.LogInfo("Recording resumed.");
+            Log.Information("Recording resumed.");
         }
         else
         {
-            _logger.LogTrace($"Received unknown update type: {Message.MessageId}");
+            Log.Verbose("Received unknown update type: {MessageId}", Message.MessageId);
         }
     }
 
@@ -383,7 +383,7 @@ internal class LegacyObsHandler : BaseObsHandler
             if (this.InitialConnectionCompleted)
             {
                 var message = new GetAuthRequiredRequest(this.RequiredAuthenticationGuid).Build();
-                _logger.LogTrace(message);
+                Log.Verbose("{Message}", message);
 
                 _ = this.socket.Send(message);
             }
@@ -415,7 +415,7 @@ internal class LegacyObsHandler : BaseObsHandler
             {
                 if (this.LastWarning != ConnectionTypeWarning.NoProcess)
                 {
-                    _logger.LogWarn($"Couldn't find an OBS process, is your OBS running? ({msg.Type})");
+                    Log.Warning("Couldn't find an OBS process, is your OBS running? ({Reason})", msg.Type);
                 }
                 this.LastWarning = ConnectionTypeWarning.NoProcess;
             }
@@ -442,7 +442,7 @@ internal class LegacyObsHandler : BaseObsHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.ModInstalled)
                     {
-                        _logger.LogFatal($"OBS seems to be running but the obs-websocket server isn't running. Please make sure you have the obs-websocket server activated! (Tools -> WebSocket Server Settings) ({msg.Type})");
+                        Log.Warning("OBS seems to be running but the obs-websocket server isn't running. Please make sure you have the obs-websocket server activated! (Tools -> WebSocket Server Settings) ({Reason})", msg.Type);
                     }
                     this.LastWarning = ConnectionTypeWarning.ModInstalled;
                 }
@@ -450,7 +450,7 @@ internal class LegacyObsHandler : BaseObsHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.ModNotInstalled)
                     {
-                        _logger.LogFatal($"OBS seems to be running but the obs-websocket server isn't installed. Please make sure you have the obs-websocket server installed! (To install, follow this link: https://bit.ly/3BCXfeS) ({msg.Type})");
+                        Log.Warning("OBS seems to be running but the obs-websocket server isn't installed. Please make sure you have the obs-websocket server installed! (To install, follow this link: https://bit.ly/3BCXfeS) ({Reason})", msg.Type);
                     }
                     this.LastWarning = ConnectionTypeWarning.ModNotInstalled;
                 }
@@ -458,7 +458,7 @@ internal class LegacyObsHandler : BaseObsHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Failed to check if obs-websocket is installed: (Disconnect Reason: {msg.Type}) {ex}");
+            Log.Error(ex, "Failed to check if obs-websocket is installed: (Disconnect Reason: {Reason})", msg.Type);
         }
     }
 

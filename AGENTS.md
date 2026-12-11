@@ -19,7 +19,7 @@ BeatRecorder/                 Main app (exe)
   Util/OpenVR/                SteamNotifications, vendored EasyOpenVR, openvr_api.cs
   UI/                         Avalonia: App (theme resources/styles), StandardEasing (animation curve), GsrOptions (recorder options shared by wizard and settings), Ripple (button press effect), UiHost, MainWindow (status card + History/Settings tabs, hidden until the toggle button is used; close minimizes only with `DisplayUIMinimizeOnClose`), SettingsView (edits and applies config live), WizardWindow (first run or Settings button; `Util/ConnectionTester.cs` runs its connection tests), HistoryView (history tab, `Util/HistoryStore.cs` persists `history.json`, written at the end of `HandleFile`)
   Enums/, Global.cs           Enums; global usings (add new shared usings here)
-  Dependencies/               Git submodules Xorog.Logger, Xorog.UniversalExtensions (from git.fortunevale.de; read only here, change upstream)
+  Dependencies/               Git submodule Xorog.UniversalExtensions (from git.fortunevale.de; read only here, change upstream)
 CONFIG.md, README.md          User docs
 ```
 
@@ -33,7 +33,7 @@ CONFIG.md, README.md          User docs
 ## Conventions
 
 - C#: file-scoped namespaces `BeatRecorder.*`; nullable is **disabled**; match surrounding style (`this.` prefix, explicit braces on blocks, `_ =` to discard task results); `.editorconfig` silences several analyzers on purpose. Comments explain *why*, not *what*; don't delete existing ones.
-- Logging: `_logger.LogInfo/LogDebug/...` (from `BeatRecorder.Log`, global static). Secrets (OBS password, user/machine names) go through `_logger.AddBlacklist`; never log them raw.
+- Logging: Serilog's static `Log` (configured by `Logging.Start` in `Util/Logging.cs`, called from `Program.MainAsync`). Use levels `Verbose/Debug/Information/Warning/Error/Fatal` with message templates and PascalCase properties (`Log.Information("Connected to {Host}", host)`, exceptions first: `Log.Error(ex, "...")`), never string interpolation. Console follows `ConsoleLogLevel` (`Logging.SetConsoleLevel`), `logs/log-<date>.log` gets everything (daily, 10 MB roll, 14 files kept). Secrets (OBS password, user/machine names) go through `Logging.AddBlacklist`, which masks all output including exceptions; never log them raw.
 - Config: new option in `Entities/Config.cs` with default and `<summary>`, add to `CONFIG.md`. Config applies live: everything reads `Program.LoadedConfig` per use and `Program.ApplyConfig` copies new values in and reconnects when connection settings changed; only `DisplayUI` needs a restart. Don't cache config values in fields.
 - New Beat Saber mod: payload classes in `Entities/BeatSaber/<Mod>/`, handler deriving `BaseBeatSaberHandler` that fills `SharedStatus`, register in the `Program.Mod` validation and the `switch` in `Program.cs`, document port and name in `CONFIG.md` and `README.md`.
 - DataPuller payload classes mirror the WentTheFox/BSDataPuller fork (ReadieFur's repo is abandoned at 2.1.1). Newtonsoft ignores unknown fields, so only add fields the app uses. Endpoints `/BSDataPuller/MapData` and `/LiveData`, port 2946.

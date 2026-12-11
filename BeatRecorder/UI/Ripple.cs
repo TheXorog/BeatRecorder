@@ -85,7 +85,7 @@ internal static class Ripple
         }
         catch (Exception ex)
         {
-            _logger.LogDebug("Ripple failed", ex);
+            Log.Debug(ex, "Ripple failed");
         }
     }
 }

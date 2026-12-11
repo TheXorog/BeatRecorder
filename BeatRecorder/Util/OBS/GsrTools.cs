@@ -22,7 +22,7 @@ internal static class GsrTools
         }
         catch (Exception ex)
         {
-            _logger.LogDebug($"Failed to run {Executable} {option}", ex);
+            Log.Debug(ex, "Failed to run {Executable} {Option}", Executable, option);
             return Array.Empty<string>();
         }
     }
@@ -70,7 +70,7 @@ internal static class GsrTools
         }
         catch (Exception ex)
         {
-            _logger.LogDebug("Portal pick failed", ex);
+            Log.Debug(ex, "Portal pick failed");
             return (false, "Couldn't run gpu-screen-recorder, is it installed?");
         }
     }

@@ -1,6 +1,6 @@
 <h1 align="center">BeatRecorder Config Documentation</h1>
 
-- `ConsoleLogLevel` - _This will determines what log level is displayed inside the console._
+- `ConsoleLogLevel` - _The lowest log level shown in the console: `Verbose`, `Debug`, `Information`, `Warning`, `Error` or `Fatal`. The log file always gets every level. Old numeric values still load._
 - `Mod` - _Controls what mod you want to use to connect to Beat Saber._
     - Valid options are: `http-status`, `datapuller`, `beatsaberplus`
 - `DisplayUI` - _Whether to display the graphical user interface. Falls back to the console if it can't start._

@@ -4,6 +4,3 @@
 [submodule "BeatRecorder/Dependencies/Xorog.UniversalExtensions"]
 	path = BeatRecorder/Dependencies/Xorog.UniversalExtensions
 	url = https://git.fortunevale.de/Fortunevale/Xorog.UniversalExtensions
-[submodule "BeatRecorder/Dependencies/Xorog.Logger"]
-	path = BeatRecorder/Dependencies/Xorog.Logger
-	url = https://git.fortunevale.de/Fortunevale/Xorog.Logger

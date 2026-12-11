@@ -22,7 +22,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
 
     public override BaseBeatSaberHandler Initialize(Program program)
     {
-        _logger.LogInfo("Initializing Connection to Beat Saber via BeatSaberPlus..");
+        Log.Information("Initializing Connection to Beat Saber via BeatSaberPlus..");
 
         this.Program = program;
 
@@ -62,7 +62,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
         }
         catch (Exception ex)
         {
-            _logger.LogFatal($"Unable to convert message into object", ex);
+            Log.Error(ex, "Unable to convert message into object");
             return;
         }
 
@@ -73,7 +73,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
         {
             case "handshake":
             {
-                _logger.LogInfo($"Connected to Beat Saber via BeatSaberPlus");
+                Log.Information("Connected to Beat Saber via BeatSaberPlus");
 
                 this.GameInfo = new SharedStatus.Game
                 {
@@ -95,7 +95,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
 
                             this.CurrentStatus.Update(new SharedStatus(_status, this.GameInfo, this.CurrentMaxCombo, this));
                             this.LastCompletedStatus = this.CurrentStatus.Clone();
-                            _logger.LogInfo($"Stopped playing \"{this.LastCompletedStatus.BeatmapInfo.NameWithSub}\" by \"{this.LastCompletedStatus.BeatmapInfo.Author}\"");
+                            Log.Information("Stopped playing \"{NameWithSub}\" by \"{Author}\"", this.LastCompletedStatus.BeatmapInfo.NameWithSub, this.LastCompletedStatus.BeatmapInfo.Author);
                             _ = this.Program.ObsClient.StopRecording();
 
                             if (!this.Program.LoadedConfig.OBSMenuScene.IsNullOrWhiteSpace())
@@ -109,7 +109,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
                         else if (_status.gameStateChanged.Equals("playing", StringComparison.CurrentCultureIgnoreCase))
                         {
                             this.IsPlaying = true;
-                            _logger.LogInfo($"Started playing \"{this.Current.mapInfoChanged.name}\" by \"{this.Current.mapInfoChanged.artist}\"");
+                            Log.Information("Started playing \"{Name}\" by \"{Artist}\"", this.Current.mapInfoChanged.name, this.Current.mapInfoChanged.artist);
 
                             this.CurrentMaxCombo = 0;
                             this.Current.scoreEvent = new();
@@ -141,7 +141,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
                     }
                     case "resume":
                     {
-                        _logger.LogInfo($"Song resumed.");
+                        Log.Information("Song resumed.");
 
                         if (this.Program.LoadedConfig.PauseRecordingOnIngamePause)
                             this.Program.ObsClient.ResumeRecording();
@@ -153,7 +153,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
                     }
                     case "pause":
                     {
-                        _logger.LogInfo($"Song paused.");
+                        Log.Information("Song paused.");
 
                         if (this.Program.LoadedConfig.PauseRecordingOnIngamePause)
                             this.Program.ObsClient.PauseRecording();
@@ -190,7 +190,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
             {
                 if (this.LastWarning != ConnectionTypeWarning.NoProcess)
                 {
-                    _logger.LogWarn($"Couldn't find a BeatSaber process, is BeatSaber started? ({msg.Type})");
+                    Log.Warning("Couldn't find a BeatSaber process, is BeatSaber started? ({Reason})", msg.Type);
                     this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                 }
                 this.LastWarning = ConnectionTypeWarning.NoProcess;
@@ -213,7 +213,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.NotModded)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running but the BeatSaberPlus modifaction doesn't seem to be installed. Is your game even modded? (If haven't modded it, please do it: https://bit.ly/2TAvenk. If already modded, install BeatSaberPlus: https://bit.ly/3wYX3Dd) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running but the BeatSaberPlus modifaction doesn't seem to be installed. Is your game even modded? (If haven't modded it, please do it: https://bit.ly/2TAvenk. If already modded, install BeatSaberPlus: https://bit.ly/3wYX3Dd) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.NotModded;
@@ -224,7 +224,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.ModInstalled)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running and the BeatSaberPlus modifaction seems to be installed. Please make sure you put in the right port and you installed all of BeatSaberPlus' dependiencies! (If not installed, please install it: https://bit.ly/3wYX3Dd) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running and the BeatSaberPlus modifaction seems to be installed. Please make sure you put in the right port and you installed all of BeatSaberPlus' dependiencies! (If not installed, please install it: https://bit.ly/3wYX3Dd) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.ModInstalled;
@@ -233,7 +233,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.ModNotInstalled)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running but the BeatSaberPlus modifaction doesn't seem to be installed. Please make sure to install BeatSaberPlus! (If not installed, please install it: https://bit.ly/3wYX3Dd) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running but the BeatSaberPlus modifaction doesn't seem to be installed. Please make sure to install BeatSaberPlus! (If not installed, please install it: https://bit.ly/3wYX3Dd) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.ModNotInstalled;
@@ -242,7 +242,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Failed to check if BeatSaberPlus is installed: (Disconnect Reason: {msg.Type}) {ex}");
+            Log.Error(ex, "Failed to check if BeatSaberPlus is installed: (Disconnect Reason: {Reason})", msg.Type);
         }
     }
 
@@ -251,7 +251,7 @@ internal class BeatSaberPlusHandler : BaseBeatSaberHandler
         this.Program.steamNotifications?.SendNotification("Connected to Beat Saber", 1000, MessageType.INFO);
 
         if (msg.Type != ReconnectionType.Initial)
-            _logger.LogInfo($"Beat Saber Connection via BeatSaberPlus re-established: {msg.Type}");
+            Log.Information("Beat Saber Connection via BeatSaberPlus re-established: {Reason}", msg.Type);
 
         this.LastWarning = ConnectionTypeWarning.Connected;
     }

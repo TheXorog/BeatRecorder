@@ -64,7 +64,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _logger.LogError("Failed to open the setup wizard", ex);
+            Log.Error(ex, "Failed to open the setup wizard");
         }
     }
 
@@ -159,7 +159,7 @@ public partial class MainWindow : Window
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogDebug("Failed to read the Beat Saber status", ex);
+                    Log.Debug(ex, "Failed to read the Beat Saber status");
                 }
 
                 var obsPaused = obsRecording && obs.GetIsPaused();
@@ -195,7 +195,7 @@ public partial class MainWindow : Window
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogDebug("Failed to decode the cover", ex);
+                        Log.Debug(ex, "Failed to decode the cover");
                         this.lastCover = coverData;
                     }
                 }
@@ -269,7 +269,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                _logger.LogDebug("GUI update failed", ex);
+                Log.Debug(ex, "GUI update failed");
             }
 
             await Task.Delay(1000);

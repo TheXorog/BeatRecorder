@@ -1,11 +1,12 @@
 ﻿using BeatRecorder.Entities;
+using Serilog.Events;
 using BeatRecorder.Util;
 using BeatRecorder.Util.BeatSaber;
 using BeatRecorder.Util.OBS;
 using BeatRecorder.Util.OpenVR;
 using BeatRecorder.UI;
 using System.Reflection;
-using Xorog.Logger;
+using BeatRecorder.Enums;
 
 namespace BeatRecorder;
 
@@ -65,13 +66,13 @@ public class Program
             try
             {
                 program.UI.Run(args);
-                _logger.LogDebug("GUI closed");
+                Log.Debug("GUI closed");
                 Environment.Exit(0);
             }
             catch (Exception ex)
             {
                 program.UiActive = false;
-                _logger.LogError("Failed to start the GUI, continuing in the console", ex);
+                Log.Error(ex, "Failed to start the GUI, continuing in the console");
             }
         }
 
@@ -82,9 +83,7 @@ public class Program
     {
         Console.ResetColor();
 
-        if (!Directory.Exists("logs"))
-            Directory.CreateDirectory("logs");
-        _logger = LoggerClient.StartLogger($"logs/{DateTime.UtcNow:dd-MM-yyyy_HH-mm-ss}.log", CustomLogLevel.Info, DateTime.UtcNow.AddDays(-3), false);
+        Logging.Start();
 
         _ = Task.Run(async () =>
         {
@@ -92,7 +91,7 @@ public class Program
 
             if (Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Assembly.GetEntryAssembly().Location)).Length > 1)
             {
-                _logger.LogError("Only one instance of this application is allowed");
+                Log.Error("Only one instance of this application is allowed");
                 await Task.Delay(1000);
                 Environment.Exit(0);
                 return;
@@ -112,39 +111,33 @@ public class Program
             if (this.LoadedConfig.Mod is not "http-status" and not "datapuller" and not "beatsaberplus")
                 throw new ArgumentException($"Invalid mod selected: {this.LoadedConfig.Mod}");
 
-            _logger.ChangeLogLevel(this.LoadedConfig.ConsoleLogLevel);
+            Logging.SetConsoleLevel(this.LoadedConfig.ConsoleLogLevel);
 
             #if DEBUG
-            _logger.ChangeLogLevel(CustomLogLevel.Trace);
+            Logging.SetConsoleLevel(LogEventLevel.Verbose);
             #endif
 
             if (!string.IsNullOrWhiteSpace(this.LoadedConfig.OBSPassword))
-                _logger.AddBlacklist(this.LoadedConfig.OBSPassword);
+                Logging.AddBlacklist(this.LoadedConfig.OBSPassword);
 
-            _logger.AddBlacklist(Environment.UserName);
-            _logger.AddBlacklist(Environment.UserDomainName);
-            _logger.AddBlacklist(Environment.MachineName);
+            Logging.AddBlacklist(Environment.UserName);
+            Logging.AddBlacklist(Environment.UserDomainName);
+            Logging.AddBlacklist(Environment.MachineName);
 
-            _logger.LogInfo("Settings loaded");
+            Log.Information("Settings loaded");
             this.ConfigLoaded.Set();
-            _logger.LogDebug($"{JsonConvert.SerializeObject(this.LoadedConfig)}");
+            Log.Debug("Config: {Config}", JsonConvert.SerializeObject(this.LoadedConfig));
         }
         catch (Exception ex)
         {
-            _logger.LogError("Failed to load config", ex);
+            Log.Error(ex, "Failed to load config");
             await Task.Delay(500);
             Environment.Exit(1);
             throw;
         }
 
-        _logger.LogDebug($"Enviroment Details\n\n" +
-                         $"Dotnet Version: {Environment.Version}\n" +
-                         $"OS & Version: {Environment.OSVersion}\n\n" +
-                         $"OS 64x: {Environment.Is64BitOperatingSystem}\n" +
-                         $"Process 64x: {Environment.Is64BitProcess}\n\n" +
-                         $"Current Directory: {Environment.CurrentDirectory}\n" +
-                         $"Base Directory: {AppDomain.CurrentDomain.BaseDirectory}\n" +
-                         $"Commandline: {Environment.CommandLine}\n");
+        Log.Debug("Environment: .NET {DotnetVersion}, {OSVersion}, 64-bit OS {Is64BitOS}, 64-bit process {Is64BitProcess}, current directory {CurrentDirectory}, base directory {BaseDirectory}, command line {CommandLine}",
+            Environment.Version, Environment.OSVersion, Environment.Is64BitOperatingSystem, Environment.Is64BitProcess, Environment.CurrentDirectory, AppDomain.CurrentDomain.BaseDirectory, Environment.CommandLine);
 
         _ = Task.Run(() =>
         {
@@ -161,7 +154,7 @@ public class Program
             this.RunningPrerelease = (Version.Contains("dev", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("rc", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("beta", StringComparison.CurrentCultureIgnoreCase) || Version.Contains("alpha", StringComparison.CurrentCultureIgnoreCase));
 
             if (this.RunningPrerelease)
-                _logger.LogWarn("You're running a pre-release version of BeatRecorder. If you find any bugs, please report them at https://github.com/TheXorog/BeatRecorder");
+                Log.Warning("You're running a pre-release version of BeatRecorder. If you find any bugs, please report them at https://github.com/TheXorog/BeatRecorder");
 
             var github = new GitHubClient(new ProductHeaderValue("BeatRecorderUpdateCheck"));
             string announced = null;
@@ -189,14 +182,12 @@ public class Program
                         throw new Exception("Failed to get latest version.");
 
                     if (announced is null)
-                        _logger.LogInfo($"Current latest release is \"{repo.TagName}\". You're currently running: \"{Version}\"");
+                        Log.Information("Current latest release is \"{TagName}\". You're currently running: \"{Version}\"", repo.TagName, Version);
 
                     if (IsNewer(repo.TagName, Version) && !Version.Contains("dev"))
                     {
                         if (announced != repo.TagName)
-                            _logger.LogFatal($"You're running an outdated version of BeatRecorder, please update at https://github.com/TheXorog/BeatRecorder/releases/latest." +
-                                    $"\n\nWhat changed in the new version:\n\n" +
-                                    $"{repo.Body}\n");
+                            Log.Warning("You're running an outdated version of BeatRecorder, please update at https://github.com/TheXorog/BeatRecorder/releases/latest. What changed in the new version:\n\n{Changelog}\n", repo.Body);
 
                         this.UpdateNotice = $"Version {repo.TagName} is available.";
                     }
@@ -205,7 +196,7 @@ public class Program
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError($"Unable to get latest version", ex);
+                    Log.Error(ex, "Unable to get latest version");
                 }
 
                 await Task.Delay(TimeSpan.FromMinutes(60));
@@ -262,24 +253,24 @@ public class Program
         {
             try
             {
-                _logger.LogDebug($"Checking if obs-websocket v5 is available at {this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortModern}..");
+                Log.Debug("Checking if obs-websocket v5 is available at {OBSUrl}:{OBSPortModern}..", this.LoadedConfig.OBSUrl, this.LoadedConfig.OBSPortModern);
                 var response = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortModern}");
-                _logger.LogDebug($"obs-websocket v5 is available");
+                Log.Debug("obs-websocket v5 is available");
                 return true;
             }
             catch (Exception)
             {
-                _logger.LogWarn($"obs-websocket is not available, attempting fall back to legacy..");
+                Log.Warning("obs-websocket is not available, attempting fall back to legacy..");
 
                 try
                 {
                     var response = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortLegacy}");
-                    _logger.LogWarn($"obs-websocket v4 is available. While still supported, you should update to obs websocket v5 here: https://github.com/obsproject/obs-websocket/releases");
+                    Log.Warning("obs-websocket v4 is available. While still supported, you should update to obs websocket v5 here: https://github.com/obsproject/obs-websocket/releases");
                     return false;
                 }
                 catch (Exception)
                 {
-                    _logger.LogWarn($"obs-websocket v4 is not available, re-checking..");
+                    Log.Warning("obs-websocket v4 is not available, re-checking..");
                     await Task.Delay(1000);
 
                     if (attempt != this.obsAttempt)
@@ -294,7 +285,7 @@ public class Program
 
         if (modern is null || attempt != this.obsAttempt)
         {
-            _logger.LogDebug("OBS connection attempt dropped, the settings changed");
+            Log.Debug("OBS connection attempt dropped, the settings changed");
             return;
         }
 
@@ -333,8 +324,8 @@ public class Program
             }
             case "beatsaberplus":
             {
-                _logger.LogFatal("BeatSaberPlus Integration is currently incomplete. BSP does not provide a way of knowing if a song was failed or finished, making filenames always seem like the song was finished.");
-                _logger.LogFatal("To continue anyways, wait 10 seconds.");
+                Log.Warning("BeatSaberPlus Integration is currently incomplete. BSP does not provide a way of knowing if a song was failed or finished, making filenames always seem like the song was finished.");
+                Log.Warning("To continue anyways, wait 10 seconds.");
                 await Task.Delay(10000);
                 this.BeatSaberClient = new BeatSaberPlusHandler().Initialize(this); // 2947
                 break;
@@ -349,7 +340,7 @@ public class Program
     internal void SaveConfig(Config next)
     {
         File.WriteAllText("Settings.json", JsonConvert.SerializeObject(next, Formatting.Indented));
-        _logger.LogDebug("Settings saved");
+        Log.Debug("Settings saved");
 
         this.ApplyConfig(next);
     }
@@ -365,14 +356,14 @@ public class Program
 
         var current = this.LoadedConfig;
 
-        _logger.ChangeLogLevel(current.ConsoleLogLevel);
+        Logging.SetConsoleLevel(current.ConsoleLogLevel);
 
 #if DEBUG
-        _logger.ChangeLogLevel(CustomLogLevel.Trace);
+        Logging.SetConsoleLevel(LogEventLevel.Verbose);
 #endif
 
         if (!string.IsNullOrWhiteSpace(current.OBSPassword))
-            _logger.AddBlacklist(current.OBSPassword);
+            Logging.AddBlacklist(current.OBSPassword);
 
         if (current.DisplaySteamNotifications && this.steamNotifications is null)
             this.steamNotifications = SteamNotifications.Initialize();
@@ -389,7 +380,7 @@ public class Program
         {
             try
             {
-                _logger.LogInfo("Connection settings changed, reconnecting..");
+                Log.Information("Connection settings changed, reconnecting..");
 
                 if (beatSaberChanged)
                 {
@@ -411,7 +402,7 @@ public class Program
             }
             catch (Exception ex)
             {
-                _logger.LogError("Failed to reconnect after changing settings", ex);
+                Log.Error(ex, "Failed to reconnect after changing settings");
             }
         });
     }

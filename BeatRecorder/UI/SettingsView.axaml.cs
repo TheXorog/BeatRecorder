@@ -1,4 +1,5 @@
-﻿using BeatRecorder.Entities;
+using Serilog.Events;
+using BeatRecorder.Entities;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -138,7 +139,7 @@ public partial class SettingsView : UserControl
         this.MinimizeOnCloseCheck.IsChecked = this.config.DisplayUIMinimizeOnClose;
         this.ScaleBox.Value = (decimal)this.config.DisplayUIScale;
 
-        this.LogLevelBox.ItemsSource = Enum.GetValues<CustomLogLevel>();
+        this.LogLevelBox.ItemsSource = Enum.GetValues<LogEventLevel>();
         this.LogLevelBox.SelectedItem = this.config.ConsoleLogLevel;
         this.BeatSaberIpBox.Text = this.config.BeatSaberUrl;
         this.BeatSaberPortBox.Text = this.config.BeatSaberPort;
@@ -226,7 +227,7 @@ public partial class SettingsView : UserControl
         this.config.DisplayUIMinimizeOnClose = this.MinimizeOnCloseCheck.IsChecked == true;
         this.config.DisplayUIScale = (double)(this.ScaleBox.Value ?? 1m);
 
-        this.config.ConsoleLogLevel = this.LogLevelBox.SelectedItem is CustomLogLevel level ? level : this.config.ConsoleLogLevel;
+        this.config.ConsoleLogLevel = this.LogLevelBox.SelectedItem is LogEventLevel level ? level : this.config.ConsoleLogLevel;
         this.config.BeatSaberUrl = this.BeatSaberIpBox.Text ?? "";
         this.config.BeatSaberPort = this.BeatSaberPortBox.Text ?? "";
         this.config.OBSUrl = this.ObsIpBox.Text ?? "";

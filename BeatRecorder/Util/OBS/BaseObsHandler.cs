@@ -23,7 +23,7 @@ public abstract class BaseObsHandler
     internal event Action ScenesChanged;
     protected void RaiseScenesChanged()
     {
-        _logger.LogDebug($"OBS scenes: {string.Join(", ", this.Scenes)} (current: {this.CurrentScene})");
+        Log.Debug("OBS scenes: {Scenes} (current: {CurrentScene})", string.Join(", ", this.Scenes), this.CurrentScene);
         this.ScenesChanged?.Invoke();
     }
 

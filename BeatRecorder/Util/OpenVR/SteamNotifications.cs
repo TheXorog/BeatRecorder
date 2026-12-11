@@ -14,7 +14,7 @@ public class SteamNotifications
 
         _ = Task.Run(() =>
         {
-            _logger.LogInfo("Loading Notification Assets..");
+            Log.Information("Loading Notification Assets..");
             Bitmap InfoIcon;
             Bitmap ErrorIcon;
 
@@ -25,7 +25,7 @@ public class SteamNotifications
             }
             catch (Exception ex)
             {
-                _logger.LogFatal("Failed load Notifaction Assets", ex);
+                Log.Error(ex, "Failed load Notifaction Assets");
                 return;
             }
 
@@ -35,7 +35,7 @@ public class SteamNotifications
                 {
                     if (instance.SteamNotificationId == 0)
                     {
-                        _logger.LogDebug($"Initializing OpenVR..");
+                        Log.Debug("Initializing OpenVR..");
                         var Initialized = false;
 
                         while (!Initialized)
@@ -44,11 +44,11 @@ public class SteamNotifications
                             Thread.Sleep(500);
                         }
 
-                        _logger.LogDebug($"Initialized OpenVR.");
+                        Log.Debug("Initialized OpenVR.");
 
-                        _logger.LogDebug($"Initializing NotificationOverlay..");
+                        Log.Debug("Initializing NotificationOverlay..");
                         instance.SteamNotificationId = EasyOpenVRSingleton.Instance.InitNotificationOverlay("BeatRecorder");
-                        _logger.LogDebug($"Initialized NotificationOverlay: {instance.SteamNotificationId}");
+                        Log.Debug("Initialized NotificationOverlay: {SteamNotificationId}", instance.SteamNotificationId);
                     }
 
                     while (instance.NotificationList.Count == 0)
@@ -71,7 +71,7 @@ public class SteamNotifications
                         NotifactionIcon.m_nBytesPerPixel = 4;
 
                         var NotificationId = EasyOpenVRSingleton.Instance.EnqueueNotification(instance.SteamNotificationId, EVRNotificationType.Persistent, b.Message, EVRNotificationStyle.Application, NotifactionIcon);
-                        _logger.LogDebug($"Displayed Notification {NotificationId}: {b.Message}");
+                        Log.Debug("Displayed Notification {NotificationId}: {Message}", NotificationId, b.Message);
 
                         if (b.Type == MessageType.INFO)
                             InfoIcon.UnlockBits(TextureData);
@@ -86,17 +86,17 @@ public class SteamNotifications
 
                         if (error != EVRNotificationError.OK)
                         {
-                            _logger.LogFatal($"Failed to dismiss notification {instance.SteamNotificationId}: {error}");
+                            Log.Error("Failed to dismiss notification {SteamNotificationId}: {Error}", instance.SteamNotificationId, error);
                         }
 
-                        _logger.LogDebug($"Dismissed Notification {NotificationId}");
+                        Log.Debug("Dismissed Notification {NotificationId}", NotificationId);
 
                         _ = instance.NotificationList.Remove(b);
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError("Failed to handle notifaction loop", ex);
+                    Log.Error(ex, "Failed to handle notifaction loop");
                     Thread.Sleep(5000);
                     continue;
                 }

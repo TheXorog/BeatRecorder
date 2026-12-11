@@ -29,7 +29,7 @@ internal class GsrHandler : BaseObsHandler
 
     internal static BaseObsHandler Initialize(Program program)
     {
-        _logger.LogInfo("Using GPU Screen Recorder as the recorder..");
+        Log.Information("Using GPU Screen Recorder as the recorder..");
 
         GsrHandler handler = new() { Program = program };
 
@@ -41,11 +41,11 @@ internal class GsrHandler : BaseObsHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Couldn't run {Executable}, is it installed and in your PATH?", ex);
+            Log.Error(ex, "Couldn't run {Executable}, is it installed and in your PATH?", Executable);
         }
 
         if (handler.available)
-            _logger.LogInfo("GPU Screen Recorder is available.");
+            Log.Information("GPU Screen Recorder is available.");
 
         return handler;
     }
@@ -63,13 +63,13 @@ internal class GsrHandler : BaseObsHandler
     {
         if (this.process is { HasExited: false })
         {
-            _logger.LogWarn("GPU Screen Recorder is already running, not starting a second one.");
+            Log.Warning("GPU Screen Recorder is already running, not starting a second one.");
             return false;
         }
 
         if (!this.available)
         {
-            _logger.LogError($"{Executable} isn't available.");
+            Log.Error("{Executable} isn't available.", Executable);
             return false;
         }
 
@@ -128,15 +128,15 @@ internal class GsrHandler : BaseObsHandler
         {
             spawned = Process.Start(info);
             spawned.EnableRaisingEvents = true;
-            spawned.OutputDataReceived += (_, e) => { if (e.Data is not null) _logger.LogDebug($"gsr: {e.Data}"); };
-            spawned.ErrorDataReceived += (_, e) => { if (e.Data is not null) _logger.LogDebug($"gsr: {e.Data}"); };
+            spawned.OutputDataReceived += (_, e) => { if (e.Data is not null) Log.Debug("gsr: {Data}", e.Data); };
+            spawned.ErrorDataReceived += (_, e) => { if (e.Data is not null) Log.Debug("gsr: {Data}", e.Data); };
             spawned.BeginOutputReadLine();
             spawned.BeginErrorReadLine();
             spawned.Exited += (_, _) => _ = Task.Run(() => this.Exited(spawned));
         }
         catch (Exception ex)
         {
-            _logger.LogError("Failed to start GPU Screen Recorder", ex);
+            Log.Error(ex, "Failed to start GPU Screen Recorder");
             return false;
         }
 
@@ -145,7 +145,7 @@ internal class GsrHandler : BaseObsHandler
         this.IsRecording = true;
         this.IsPaused = false;
         this.RecordingSeconds = 0;
-        _logger.LogInfo("Recording started.");
+        Log.Information("Recording started.");
         this.Program.steamNotifications?.SendNotification("Recording started", 1000, MessageType.INFO);
 
         var current = spawned;
@@ -174,16 +174,16 @@ internal class GsrHandler : BaseObsHandler
         this.IsPaused = false;
 
         if (!this.stopRequested)
-            _logger.LogError($"GPU Screen Recorder exited unexpectedly (code {exited.ExitCode}).");
+            Log.Error("GPU Screen Recorder exited unexpectedly (code {ExitCode}).", exited.ExitCode);
         else
-            _logger.LogInfo("Recording stopped.");
+            Log.Information("Recording stopped.");
 
         this.Program.steamNotifications?.SendNotification("Recording stopped", 1000, MessageType.INFO);
 
         if (this.ManualRecording)
         {
             this.ManualRecording = false;
-            _logger.LogInfo("Manual recording left untouched.");
+            Log.Information("Manual recording left untouched.");
             return;
         }
 
@@ -260,7 +260,7 @@ internal class GsrHandler : BaseObsHandler
 
         this.Signal(SigUsr2);
         this.IsPaused = true;
-        _logger.LogInfo("Recording paused.");
+        Log.Information("Recording paused.");
     }
 
     internal override void ResumeRecording()
@@ -270,7 +270,7 @@ internal class GsrHandler : BaseObsHandler
 
         this.Signal(SigUsr2);
         this.IsPaused = false;
-        _logger.LogInfo("Recording resumed.");
+        Log.Information("Recording resumed.");
     }
 
     // GPU Screen Recorder has no scenes

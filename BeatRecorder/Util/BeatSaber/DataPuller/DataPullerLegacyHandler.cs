@@ -27,7 +27,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
 
     public override BaseBeatSaberHandler Initialize(Program program)
     {
-        _logger.LogInfo("Initializing Connection to Beat Saber via DataPuller..");
+        Log.Information("Initializing Connection to Beat Saber via DataPuller..");
 
         this.Program = program;
 
@@ -56,7 +56,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
             while (!this.mainSocket.IsRunning)
                 Thread.Sleep(50);
 
-            _logger.LogInfo($"Connected to Beat Saber via DataPuller Main Socket");
+            Log.Information("Connected to Beat Saber via DataPuller Main Socket");
         });
 
         var dataConn = Task.Run(() =>
@@ -76,7 +76,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
             while (!this.dataSocket.IsRunning)
                 Thread.Sleep(50);
 
-            _logger.LogInfo($"Connected to Beat Saber via DataPuller Data Socket");
+            Log.Information("Connected to Beat Saber via DataPuller Data Socket");
         });
 
         while (!mainConn.IsCompleted || !dataConn.IsCompleted)
@@ -98,7 +98,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
         }
         catch (Exception ex)
         {
-            _logger.LogFatal($"Unable to convert message into object", ex);
+            Log.Error(ex, "Unable to convert message into object");
             return;
         }
 
@@ -107,7 +107,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
             if (!this.InLevel && _status.InLevel)
             {
                 this.InLevel = true;
-                _logger.LogInfo($"Started playing \"{_status.SongName}\" by \"{_status.SongAuthor}\"");
+                Log.Information("Started playing \"{SongName}\" by \"{SongAuthor}\"", _status.SongName, _status.SongAuthor);
 
                 this.CurrentMain = _status;
                 this.CurrentMaxCombo = 0;
@@ -123,7 +123,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
                 this.InLevel = false;
                 this.IsPaused = false;
 
-                _logger.LogInfo($"Stopped playing \"{_status.SongName}\" by \"{_status.SongAuthor}\"");
+                Log.Information("Stopped playing \"{SongName}\" by \"{SongAuthor}\"", _status.SongName, _status.SongAuthor);
 
                 this.CurrentMain = _status;
 
@@ -150,7 +150,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
                 if (this.IsPaused && _status.LevelPaused)
                 {
                     this.IsPaused = true;
-                    _logger.LogInfo("Song paused.");
+                    Log.Information("Song paused.");
 
                     if (this.Program.LoadedConfig.PauseRecordingOnIngamePause)
                         this.Program.ObsClient.PauseRecording();
@@ -161,7 +161,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
                 else if (this.IsPaused && !_status.LevelPaused)
                 {
                     this.IsPaused = false;
-                    _logger.LogInfo("Song resumed.");
+                    Log.Information("Song resumed.");
 
                     if (this.Program.LoadedConfig.PauseRecordingOnIngamePause)
                         this.Program.ObsClient.ResumeRecording();
@@ -183,7 +183,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
         }
         catch (Exception ex)
         {
-            _logger.LogFatal($"Unable to convert message into object", ex);
+            Log.Error(ex, "Unable to convert message into object");
             return;
         }
 
@@ -216,7 +216,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
             {
                 if (this.LastWarning != ConnectionTypeWarning.NoProcess)
                 {
-                    _logger.LogWarn($"Couldn't find a BeatSaber process, is BeatSaber started? ({msg.Type})");
+                    Log.Warning("Couldn't find a BeatSaber process, is BeatSaber started? ({Reason})", msg.Type);
                     this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                 }
                 this.LastWarning = ConnectionTypeWarning.NoProcess;
@@ -239,7 +239,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.NotModded)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running but the BSDataPuller modifaction doesn't seem to be installed. Is your game even modded? (If haven't modded it, please do it: https://bit.ly/2TAvenk. If already modded, install BSDataPuller: https://bit.ly/3mcvC7g) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running but the BSDataPuller modifaction doesn't seem to be installed. Is your game even modded? (If haven't modded it, please do it: https://bit.ly/2TAvenk. If already modded, install BSDataPuller: https://bit.ly/3mcvC7g) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.NotModded;
@@ -250,7 +250,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.ModInstalled)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running and the BSDataPuller modifaction seems to be installed. Please make sure you put in the right port and you installed all of BSDataPuller' dependiencies! (If not installed, please install it: https://bit.ly/3mcvC7g) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running and the BSDataPuller modifaction seems to be installed. Please make sure you put in the right port and you installed all of BSDataPuller' dependiencies! (If not installed, please install it: https://bit.ly/3mcvC7g) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.ModInstalled;
@@ -259,7 +259,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.ModNotInstalled)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running but the BSDataPuller modifaction doesn't seem to be installed. Please make sure to install BSDataPuller! (If not installed, please install it: https://bit.ly/3mcvC7g) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running but the BSDataPuller modifaction doesn't seem to be installed. Please make sure to install BSDataPuller! (If not installed, please install it: https://bit.ly/3mcvC7g) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.ModNotInstalled;
@@ -268,7 +268,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Failed to check if BSDataPuller is installed: (Disconnect Reason: {msg.Type}) {ex}");
+            Log.Error(ex, "Failed to check if BSDataPuller is installed: (Disconnect Reason: {Reason})", msg.Type);
         }
     }
 
@@ -277,7 +277,7 @@ internal class DataPullerLegacyHandler : BaseBeatSaberHandler
         this.Program.steamNotifications?.SendNotification("Connected to Beat Saber", 1000, MessageType.INFO);
 
         if (msg.Type != ReconnectionType.Initial)
-            _logger.LogInfo($"Beat Saber Connection via DataPuller re-established: {msg.Type}");
+            Log.Information("Beat Saber Connection via DataPuller re-established: {Reason}", msg.Type);
 
         this.LastWarning = ConnectionTypeWarning.Connected;
     }

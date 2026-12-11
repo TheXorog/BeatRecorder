@@ -24,7 +24,7 @@ internal class HistoryStore
         }
         catch (Exception ex)
         {
-            _logger.LogError("Failed to load the recording history, starting empty", ex);
+            Log.Error(ex, "Failed to load the recording history, starting empty");
         }
     }
 
@@ -71,7 +71,7 @@ internal class HistoryStore
         }
         catch (Exception ex)
         {
-            _logger.LogError("Failed to save the recording history", ex);
+            Log.Error(ex, "Failed to save the recording history");
         }
     }
 }

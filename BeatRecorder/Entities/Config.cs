@@ -1,4 +1,4 @@
-﻿using Xorog.Logger;
+﻿using Serilog.Events;
 
 namespace BeatRecorder.Entities;
 
@@ -12,9 +12,10 @@ internal class Config
     public string README { get; set; } = "!! Please check https://github.com/TheXorog/BeatRecorder for more info and explainations for each config options !!";
 
     /// <summary>
-    /// The current log level
+    /// The lowest log level shown in the console
     /// </summary>
-    public CustomLogLevel ConsoleLogLevel { get; set; } = CustomLogLevel.Info;
+    [JsonConverter(typeof(ConsoleLogLevelConverter))]
+    public LogEventLevel ConsoleLogLevel { get; set; } = LogEventLevel.Information;
 
     /// <summary>
     /// What mod to connect to
@@ -202,4 +203,26 @@ internal class Config
     /// Migration value for deserializering
     /// </summary>
     public string OBSPort { set => this.OBSPortLegacy = value; }
+}
+
+/// <summary>
+/// Writes the level by name. Settings.json files from before Serilog hold the old numeric levels (None, Fatal, Error, Warn, Info, Debug, Debug2, Trace, Trace2).
+/// </summary>
+internal class ConsoleLogLevelConverter : JsonConverter<LogEventLevel>
+{
+    private static readonly LogEventLevel[] Legacy =
+    {
+        LogEventLevel.Fatal, LogEventLevel.Fatal, LogEventLevel.Error, LogEventLevel.Warning, LogEventLevel.Information,
+        LogEventLevel.Debug, LogEventLevel.Debug, LogEventLevel.Verbose, LogEventLevel.Verbose
+    };
+
+    public override LogEventLevel ReadJson(JsonReader reader, Type objectType, LogEventLevel existingValue, bool hasExistingValue, JsonSerializer serializer)
+    {
+        if (reader.TokenType == JsonToken.Integer)
+            return Legacy[Math.Clamp(Convert.ToInt32(reader.Value), 0, Legacy.Length - 1)];
+
+        return Enum.TryParse<LogEventLevel>(reader.Value?.ToString(), true, out var level) ? level : LogEventLevel.Information;
+    }
+
+    public override void WriteJson(JsonWriter writer, LogEventLevel value, JsonSerializer serializer) => writer.WriteValue(value.ToString());
 }

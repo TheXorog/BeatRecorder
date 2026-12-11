@@ -15,13 +15,13 @@ public abstract class BaseBeatSaberHandler
     {
         if (sharedStatus is null)
         {
-            _logger.LogError($"Last completed status is null.");
+            Log.Error("Last completed status is null.");
             return;
         }
 
-        _logger.LogTrace(fileName);
-        _logger.LogTrace(RecordingLength.ToString());
-        _logger.LogTrace(JsonConvert.SerializeObject(sharedStatus));
+        Log.Verbose("File name: {FileName}", fileName);
+        Log.Verbose("Recording length: {RecordingLength}", RecordingLength);
+        Log.Verbose("Status: {Status}", JsonConvert.SerializeObject(sharedStatus));
 
         var DeleteFile = false;
         var result = "Finished";
@@ -33,7 +33,7 @@ public abstract class BaseBeatSaberHandler
         {
             if (program.LoadedConfig.DeleteSoftFailed)
             {
-                _logger.LogDebug("Song Soft-Failed. Deletion requested");
+                Log.Debug("Song Soft-Failed. Deletion requested");
                 DeleteFile = true;
             }
 
@@ -49,13 +49,13 @@ public abstract class BaseBeatSaberHandler
         {
             if (program.LoadedConfig.DeleteQuit)
             {
-                _logger.LogDebug("Song Quit. Deletion requested");
+                Log.Debug("Song Quit. Deletion requested");
                 DeleteFile = true;
 
                 if (GeneratedAccuracy == "NF-")
                     if (!program.LoadedConfig.DeleteIfQuitAfterSoftFailed)
                     {
-                        _logger.LogDebug($"Song Soft-Failed but quit, deletion request reverted.");
+                        Log.Debug("Song Soft-Failed but quit, deletion request reverted.");
                         DeleteFile = false;
                     }
             }
@@ -68,7 +68,7 @@ public abstract class BaseBeatSaberHandler
         {
             if (program.LoadedConfig.DeleteFailed)
             {
-                _logger.LogDebug("Song failed. Deletion requested");
+                Log.Debug("Song failed. Deletion requested");
                 DeleteFile = true;
             }
             else
@@ -80,7 +80,7 @@ public abstract class BaseBeatSaberHandler
 
         if (program.LoadedConfig.DeleteIfShorterThan > RecordingLength)
         {
-            _logger.LogDebug("Recording too short. Deletion requested");
+            Log.Debug("Recording too short. Deletion requested");
             DeleteFile = true;
         }
 
@@ -112,7 +112,7 @@ public abstract class BaseBeatSaberHandler
 
         if (!File.Exists(fileName))
         {
-            _logger.LogError($"{fileName} does not exist.");
+            Log.Error("{FileName} does not exist.", fileName);
             return;
         }
 
@@ -141,21 +141,21 @@ public abstract class BaseBeatSaberHandler
             {
                 File.Delete(fileName);
                 action = "Deleted";
-                _logger.LogInfo("Recording deleted");
+                Log.Information("Recording deleted");
 
                 program.steamNotifications?.SendNotification("Recording deleted", 1000, MessageType.INFO);
             }
             else
             {
                 File.Move(fileName, NewFileName);
-                _logger.LogInfo("Recording renamed");
+                Log.Information("Recording renamed");
 
                 program.steamNotifications?.SendNotification("Recording renamed", 1000, MessageType.INFO);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Failed to rename or delete '{fileName}'", ex);
+            Log.Error(ex, "Failed to rename or delete '{FileName}'", fileName);
             action = "Error";
         }
 

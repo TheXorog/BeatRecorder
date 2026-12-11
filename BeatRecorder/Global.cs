@@ -18,8 +18,7 @@ global using System.Drawing;
 global using System.Drawing.Imaging;
 
 global using Xorog.UniversalExtensions;
-global using Xorog.Logger;
-global using static BeatRecorder.Log;
+global using Serilog;
 global using System.Runtime.InteropServices;
 
 global using BeatRecorder;

@@ -17,7 +17,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
 
     public override BaseBeatSaberHandler Initialize(Program program)
     {
-        _logger.LogInfo("Initializing Connection to Beat Saber via HttpStatus..");
+        Log.Information("Initializing Connection to Beat Saber via HttpStatus..");
 
         this.Program = program;
 
@@ -56,7 +56,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
         }
         catch (Exception ex)
         {
-            _logger.LogFatal($"Unable to convert message into object", ex);
+            Log.Error(ex, "Unable to convert message into object");
             return;
         }
 
@@ -64,7 +64,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
         {
             case "hello":
             {
-                _logger.LogInfo($"Connected to Beat Saber via Http Status");
+                Log.Information("Connected to Beat Saber via Http Status");
 
                 this.Current = _status;
 
@@ -75,7 +75,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
 
             case "songStart":
             {
-                _logger.LogInfo($"Started playing \"{_status.status.beatmap.songName}\" by \"{_status.status.beatmap.songAuthorName}\"");
+                Log.Information("Started playing \"{SongName}\" by \"{SongAuthorName}\"", _status.status.beatmap.songName, _status.status.beatmap.songAuthorName);
 
                 this.Current = _status;
 
@@ -88,21 +88,21 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
 
             case "finished":
             {
-                _logger.LogInfo($"Song finished.");
+                Log.Information("Song finished.");
                 this.Current.status.performance.finished = true;
                 break;
             }
 
             case "failed":
             {
-                _logger.LogInfo($"Song failed.");
+                Log.Information("Song failed.");
                 this.Current.status.performance.failed = true;
                 break;
             }
             
             case "pause":
             {
-                _logger.LogInfo($"Song paused.");
+                Log.Information("Song paused.");
 
                 if (this.Program.LoadedConfig.PauseRecordingOnIngamePause)
                     this.Program.ObsClient.PauseRecording();
@@ -115,7 +115,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
 
             case "resume":
             {
-                _logger.LogInfo($"Song resumed.");
+                Log.Information("Song resumed.");
 
                 if (this.Program.LoadedConfig.PauseRecordingOnIngamePause)
                     this.Program.ObsClient.ResumeRecording();
@@ -136,7 +136,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
             {
                 this.CurrentStatus.Update(new SharedStatus(_status.status, this));
                 this.LastCompletedStatus = this.CurrentStatus.Clone();
-                _logger.LogInfo($"Stopped playing \"{this.LastCompletedStatus.BeatmapInfo.NameWithSub}\" by \"{this.LastCompletedStatus.BeatmapInfo.Author}\"");
+                Log.Information("Stopped playing \"{NameWithSub}\" by \"{Author}\"", this.LastCompletedStatus.BeatmapInfo.NameWithSub, this.LastCompletedStatus.BeatmapInfo.Author);
                 this.Current = _status;
                 _ = this.Program.ObsClient.StopRecording();
 
@@ -156,7 +156,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
         this.Program.steamNotifications?.SendNotification("Connected to Beat Saber", 1000, MessageType.INFO);
 
         if (msg.Type != ReconnectionType.Initial)
-            _logger.LogInfo($"Beat Saber Connection via Http Status re-established: {msg.Type}");
+            Log.Information("Beat Saber Connection via Http Status re-established: {Reason}", msg.Type);
 
         this.LastWarning = ConnectionTypeWarning.Connected;
     }
@@ -182,7 +182,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
             {
                 if (this.LastWarning != ConnectionTypeWarning.NoProcess)
                 {
-                    _logger.LogWarn($"Couldn't find a BeatSaber process, is BeatSaber started? ({msg.Type})");
+                    Log.Warning("Couldn't find a BeatSaber process, is BeatSaber started? ({Reason})", msg.Type);
                     this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                 }
                 this.LastWarning = ConnectionTypeWarning.NoProcess;
@@ -205,7 +205,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.NotModded)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running but the beatsaber-http-status modifaction doesn't seem to be installed. Is your game even modded? (If haven't modded it, please do it: https://bit.ly/2TAvenk. If already modded, install beatsaber-http-status: https://bit.ly/3wYX3Dd) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running but the beatsaber-http-status modifaction doesn't seem to be installed. Is your game even modded? (If haven't modded it, please do it: https://bit.ly/2TAvenk. If already modded, install beatsaber-http-status: https://bit.ly/3wYX3Dd) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.NotModded;
@@ -216,7 +216,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.ModInstalled)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running and the beatsaber-http-status modifaction seems to be installed. Please make sure you put in the right port and you installed all of beatsaber-http-status' dependiencies! (If not installed, please install it: https://bit.ly/3wYX3Dd) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running and the beatsaber-http-status modifaction seems to be installed. Please make sure you put in the right port and you installed all of beatsaber-http-status' dependiencies! (If not installed, please install it: https://bit.ly/3wYX3Dd) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.ModInstalled;
@@ -225,7 +225,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
                 {
                     if (this.LastWarning != ConnectionTypeWarning.ModNotInstalled)
                     {
-                        _logger.LogFatal($"Beat Saber seems to be running but the beatsaber-http-status modifaction doesn't seem to be installed. Please make sure to install beatsaber-http-status! (If not installed, please install it: https://bit.ly/3wYX3Dd) ({msg.Type})");
+                        Log.Warning("Beat Saber seems to be running but the beatsaber-http-status modifaction doesn't seem to be installed. Please make sure to install beatsaber-http-status! (If not installed, please install it: https://bit.ly/3wYX3Dd) ({Reason})", msg.Type);
                         this.Program.steamNotifications?.SendNotification("Disconnected from Beat Saber", 1000, MessageType.ERROR);
                     }
                     this.LastWarning = ConnectionTypeWarning.ModNotInstalled;
@@ -234,7 +234,7 @@ internal class HttpStatusHandler : BaseBeatSaberHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Failed to check if beatsaber-http-status is installed: (Disconnect Reason: {msg.Type}) {ex}");
+            Log.Error(ex, "Failed to check if beatsaber-http-status is installed: (Disconnect Reason: {Reason})", msg.Type);
         }
     }
 

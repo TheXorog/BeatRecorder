@@ -266,7 +266,7 @@ public class SharedStatus
             }
             catch (Exception ex)
             {
-                _logger.LogDebug($"Failed to load the cover {candidate}", ex);
+                Log.Debug(ex, "Failed to load the cover {Candidate}", candidate);
             }
         }
 
