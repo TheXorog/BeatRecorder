@@ -63,6 +63,17 @@ internal class Config
     public string BeatSaberPort { get; set; } = "2946";
 
     /// <summary>
+    /// How a mod is called in the interface, the config keeps the lowercase id
+    /// </summary>
+    public static string ModName(string mod) => mod switch
+    {
+        "http-status" => "HttpSiraStatus",
+        "beatsaberplus" => "BeatSaberPlus",
+        "datapuller" => "DataPuller",
+        _ => mod
+    };
+
+    /// <summary>
     /// The port each mod listens on by default
     /// </summary>
     public static string DefaultPort(string mod) => mod switch

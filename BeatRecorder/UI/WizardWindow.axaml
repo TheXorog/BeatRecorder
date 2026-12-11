@@ -4,84 +4,119 @@
         x:Class="BeatRecorder.UI.WizardWindow"
         Title="BeatRecorder setup"
         Icon="avares://BeatRecorder/Assets/Icon.png"
-        Width="480" Height="560"
+        Width="500" Height="600"
         CanResize="False"
         WindowStartupLocation="CenterOwner">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="16">
-    <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,12">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+    <Grid x:Name="Progress" Grid.Row="0" ColumnSpacing="4" Margin="0,0,0,14" />
+
+    <StackPanel Grid.Row="1" Spacing="3" Margin="0,0,0,12">
       <TextBlock x:Name="StepText" Classes="caption" />
       <TextBlock x:Name="TitleText" FontSize="20" FontWeight="Bold" />
+      <TextBlock x:Name="SubtitleText" Classes="muted" TextWrapping="Wrap" />
     </StackPanel>
 
-    <Border Grid.Row="1" Classes="card">
+    <Border Grid.Row="2" Classes="card" Padding="14" ClipToBounds="True">
       <Panel>
-        <!-- 1: mod -->
-        <StackPanel x:Name="Step1" Spacing="8">
-          <TextBlock Text="BeatRecorder watches Beat Saber through a mod and records with OBS. Which mod do you use?" TextWrapping="Wrap" />
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-            <StackPanel Spacing="4">
-              <TextBlock Text="Mod" Classes="caption" />
-              <ComboBox x:Name="ModBox" HorizontalAlignment="Stretch" SelectionChanged="Mod_Changed">
-                <ComboBoxItem Content="datapuller" />
-                <ComboBoxItem Content="http-status" />
-                <ComboBoxItem Content="beatsaberplus" />
-              </ComboBox>
-            </StackPanel>
-            <StackPanel x:Name="RecorderPanel" Grid.Column="1" Spacing="4" IsVisible="False">
-              <TextBlock Text="Recorder" Classes="caption" />
-              <ComboBox x:Name="RecorderBox" HorizontalAlignment="Stretch">
-                <ComboBoxItem Content="OBS" Tag="obs" />
-                <ComboBoxItem Content="GPU Screen Recorder" Tag="gsr" />
-              </ComboBox>
-            </StackPanel>
-          </Grid>
-          <TextBlock x:Name="ModHint" Classes="muted" TextWrapping="Wrap" />
+        <!-- welcome -->
+        <StackPanel x:Name="PageWelcome" Spacing="14" VerticalAlignment="Center" Classes="page">
+          <Image Source="avares://BeatRecorder/Assets/Icon.png" Width="156" Height="156" HorizontalAlignment="Center" />
+          <TextBlock Text="BeatRecorder starts and stops your recordings from what happens in Beat Saber, then names or deletes them by your rules." TextWrapping="Wrap" TextAlignment="Center" />
+          <StackPanel Spacing="8" Margin="0,6,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="10"><PathIcon Data="{StaticResource IconSettingsEthernet}" Foreground="{StaticResource AccentTextBrush}" /><TextBlock Text="Connect to Beat Saber" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10"><PathIcon Data="{StaticResource IconVideocam}" Foreground="{StaticResource AccentTextBrush}" /><TextBlock Text="Choose and set up what records" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10"><PathIcon Data="{StaticResource IconTune}" Foreground="{StaticResource AccentTextBrush}" /><TextBlock Text="Fine-tune file names and rules later in Settings" /></StackPanel>
+          </StackPanel>
+          <TextBlock Text="Takes about a minute. You can run this again from Settings." Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
         </StackPanel>
 
-        <!-- 2: Beat Saber -->
-        <StackPanel x:Name="Step2" Spacing="6" IsVisible="False">
-          <TextBlock Text="Where does Beat Saber run? Leave 127.0.0.1 if it's this PC." TextWrapping="Wrap" />
-          <TextBlock Text="Address" Classes="caption" Margin="0,6,0,0" />
+        <!-- mod -->
+        <StackPanel x:Name="PageMod" Spacing="10" VerticalAlignment="Center" Classes="page">
+          <RadioButton Classes="option" x:Name="ModDatapuller" GroupName="Mod" Click="Mod_Changed">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12"><Panel Width="32" Height="32" VerticalAlignment="Center"><PathIcon x:Name="DatapullerFallback" Data="{StaticResource IconCloudDownload}" Width="30" Height="30" VerticalAlignment="Center" /><Border x:Name="DatapullerAvatar" CornerRadius="16" ClipToBounds="True" IsVisible="False"><Image x:Name="DatapullerAvatarImage" /></Border></Panel><StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Text="DataPuller (recommended)" FontWeight="SemiBold" /><TextBlock Text="The maintained fork by WentTheFox." Classes="caption" TextWrapping="Wrap" /></StackPanel></Grid>
+          </RadioButton>
+          <RadioButton Classes="option" x:Name="ModHttp" GroupName="Mod" Click="Mod_Changed">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12"><Panel Width="32" Height="32" VerticalAlignment="Center"><PathIcon x:Name="HttpFallback" Data="{StaticResource IconHttp}" Width="30" Height="30" VerticalAlignment="Center" /><Border x:Name="HttpAvatar" CornerRadius="16" ClipToBounds="True" IsVisible="False"><Image x:Name="HttpAvatarImage" /></Border></Panel><StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Text="HttpSiraStatus" FontWeight="SemiBold" /><TextBlock Text="http-status, the older and widely used mod." Classes="caption" TextWrapping="Wrap" /></StackPanel></Grid>
+          </RadioButton>
+          <RadioButton Classes="option" x:Name="ModBsp" GroupName="Mod" Click="Mod_Changed">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12"><Panel Width="32" Height="32" VerticalAlignment="Center"><PathIcon x:Name="BspFallback" Data="{StaticResource IconAddCircle}" Width="30" Height="30" VerticalAlignment="Center" /><Border x:Name="BspAvatar" CornerRadius="16" ClipToBounds="True" IsVisible="False"><Image x:Name="BspAvatarImage" /></Border></Panel><StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Text="BeatSaberPlus" FontWeight="SemiBold" /><TextBlock Text="Experimental: file names can't tell a finished song from a failed one." Classes="caption" TextWrapping="Wrap" /></StackPanel></Grid>
+          </RadioButton>
+        </StackPanel>
+
+        <!-- Beat Saber connection -->
+        <StackPanel x:Name="PageBeatSaber" Spacing="6" VerticalAlignment="Center" Classes="page">
+          <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Address" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Address of the computer running Beat Saber. Keep 127.0.0.1 if it runs on this PC." /></StackPanel>
           <TextBox x:Name="BeatSaberIpBox" />
-          <TextBlock Text="Port" Classes="caption" />
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0"><TextBlock Text="Port" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Port of the Beat Saber mod. Defaults are 6557 (http-status), 2946 (datapuller) and 2947 (beatsaberplus)." /></StackPanel>
           <TextBox x:Name="BeatSaberPortBox" />
-          <Button Classes="accent" Content="Test connection" Click="TestBeatSaber_Click" HorizontalAlignment="Left" Margin="0,8,0,0" />
+          <Button Classes="accent" Click="TestBeatSaber_Click" HorizontalAlignment="Left" Margin="0,10,0,0"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconNetworkCheck}" /><TextBlock Text="Test connection" /></StackPanel></Button>
           <TextBlock x:Name="BeatSaberResult" TextWrapping="Wrap" />
         </StackPanel>
 
-        <!-- 3: OBS -->
-        <StackPanel x:Name="Step3" Spacing="6" IsVisible="False">
-          <TextBlock Text="OBS needs its websocket server on (Tools > WebSocket Server Settings)." TextWrapping="Wrap" />
-          <TextBlock Text="Address" Classes="caption" Margin="0,6,0,0" />
+        <!-- recorder (Linux only) -->
+        <StackPanel x:Name="PageRecorder" Spacing="10" VerticalAlignment="Center" Classes="page">
+          <RadioButton Classes="option" x:Name="RecorderObs" GroupName="Recorder" Click="Recorder_Click">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12"><PathIcon Data="{StaticResource IconObsStudio}" Width="30" Height="30" VerticalAlignment="Center" /><StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Text="OBS" FontWeight="SemiBold" /><TextBlock Text="Records through OBS Studio's websocket. Scenes can be switched automatically." Classes="caption" TextWrapping="Wrap" /></StackPanel></Grid>
+          </RadioButton>
+          <RadioButton Classes="option" x:Name="RecorderGsr" GroupName="Recorder" Click="Recorder_Click">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12"><PathIcon Data="{StaticResource IconMemory}" Width="30" Height="30" VerticalAlignment="Center" /><StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Text="GPU Screen Recorder" FontWeight="SemiBold" /><TextBlock Text="BeatRecorder runs it directly, no OBS needed." Classes="caption" TextWrapping="Wrap" /></StackPanel></Grid>
+          </RadioButton>
+        </StackPanel>
+
+        <!-- OBS connection -->
+        <StackPanel x:Name="PageObs" Spacing="6" VerticalAlignment="Center" Classes="page">
+          <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Address" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Address of the computer running OBS. If OBS runs on another computer, renaming and deleting files won't work." /></StackPanel>
           <TextBox x:Name="ObsIpBox" />
-          <TextBlock Text="Port" Classes="caption" />
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0"><TextBlock Text="Port" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Port of the OBS websocket. Default 4455." /></StackPanel>
           <TextBox x:Name="ObsPortBox" />
-          <TextBlock Text="Password (empty if you have none)" Classes="caption" />
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0"><TextBlock Text="Password (empty if you have none)" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="The password from OBS under Tools, WebSocket Server Settings. Leave empty if you have none." /></StackPanel>
           <TextBox x:Name="ObsPasswordBox" PasswordChar="*" />
-          <Button Classes="accent" Content="Test connection" Click="TestObs_Click" HorizontalAlignment="Left" Margin="0,8,0,0" />
+          <Button Classes="accent" Click="TestObs_Click" HorizontalAlignment="Left" Margin="0,10,0,0"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconNetworkCheck}" /><TextBlock Text="Test connection" /></StackPanel></Button>
           <TextBlock x:Name="ObsResult" TextWrapping="Wrap" />
         </StackPanel>
 
-        <!-- 3: GPU Screen Recorder -->
-        <ScrollViewer x:Name="Step3Gsr" IsVisible="False">
-          <StackPanel Spacing="8" Margin="0,0,10,0">
-            <TextBlock Text="GPU Screen Recorder records Beat Saber directly. Pick the window now, it is remembered." TextWrapping="Wrap" />
+        <!-- GPU Screen Recorder -->
+        <ScrollViewer x:Name="PageGsr" Classes="page">
+          <StackPanel Margin="0,0,10,0">
             <ui:GsrOptions x:Name="Gsr" />
           </StackPanel>
         </ScrollViewer>
 
-        <!-- 4: done -->
-        <StackPanel x:Name="Step4" Spacing="8" IsVisible="False">
-          <TextBlock x:Name="Summary" TextWrapping="Wrap" />
-          <TextBlock Text="Recording rules, file names and scenes are under Settings." Classes="muted" TextWrapping="Wrap" />
+        <!-- done -->
+        <StackPanel x:Name="PageDone" Spacing="14" VerticalAlignment="Center" Classes="page">
+          <Border Width="72" Height="72" CornerRadius="36" Background="#172f26" HorizontalAlignment="Center">
+            <PathIcon Data="{StaticResource IconCheck}" Width="40" Height="40" Foreground="{StaticResource OkBrush}" />
+          </Border>
+          <TextBlock Text="Ready to record" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <StackPanel Spacing="8">
+          <Border Background="{StaticResource InputBrush}" CornerRadius="7" Padding="12,10">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <PathIcon Data="{StaticResource IconExtension}" Width="22" Height="22" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="1"><TextBlock Text="Beat Saber mod" Classes="caption" /><TextBlock x:Name="SumMod" TextWrapping="Wrap" FontWeight="SemiBold" /></StackPanel>
+            </Grid>
+          </Border>
+          <Border Background="{StaticResource InputBrush}" CornerRadius="7" Padding="12,10">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <PathIcon Data="{StaticResource IconSettingsEthernet}" Width="22" Height="22" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="1"><TextBlock Text="Beat Saber connection" Classes="caption" /><TextBlock x:Name="SumBeatSaber" TextWrapping="Wrap" FontWeight="SemiBold" /></StackPanel>
+            </Grid>
+          </Border>
+          <Border Background="{StaticResource InputBrush}" CornerRadius="7" Padding="12,10">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <PathIcon Data="{StaticResource IconVideocam}" Width="22" Height="22" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="1"><TextBlock Text="Recorder" Classes="caption" /><TextBlock x:Name="SumRecorder" TextWrapping="Wrap" FontWeight="SemiBold" /></StackPanel>
+            </Grid>
+          </Border>
+          </StackPanel>
+          <TextBlock Text="Recording rules, file names and scenes are under Settings." Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
         </StackPanel>
       </Panel>
     </Border>
 
-    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,12,0,0">
-      <Button Grid.Column="0" Classes="subtle" Content="Skip" Click="Skip_Click" />
-      <Button x:Name="BackButton" Grid.Column="2" Classes="subtle" Content="Back" Click="Back_Click" />
-      <Button x:Name="NextButton" Grid.Column="3" Classes="accent" Content="Next" Click="Next_Click" MinWidth="90" />
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,12,0,0">
+      <Button x:Name="SkipButton" Grid.Column="0" Classes="subtle" Click="Skip_Click"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconSkipNext}" /><TextBlock Text="Skip setup" /></StackPanel></Button>
+      <Button x:Name="BackButton" Grid.Column="2" Classes="subtle" Click="Back_Click"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconArrowBack}" /><TextBlock Text="Back" /></StackPanel></Button>
+      <Button x:Name="NextButton" Grid.Column="3" Classes="accent" Click="Next_Click" MinWidth="110"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock x:Name="NextText" Text="Next" /><PathIcon x:Name="NextIcon" Data="{StaticResource IconArrowForward}" /></StackPanel></Button>
     </Grid>
   </Grid>
 </Window>
