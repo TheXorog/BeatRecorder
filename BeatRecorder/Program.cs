@@ -249,47 +249,35 @@ public class Program
         HttpClient httpClient = new();
         httpClient.Timeout = TimeSpan.FromSeconds(3);
 
-        async Task<bool?> UseModernSocket()
+        // Wait until the websocket answers; the recorder (OBS) may start later than this app
+        while (true)
         {
             try
             {
-                Log.Debug("Checking if obs-websocket v5 is available at {OBSUrl}:{OBSPortModern}..", this.LoadedConfig.OBSUrl, this.LoadedConfig.OBSPortModern);
-                var response = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortModern}");
-                Log.Debug("obs-websocket v5 is available");
-                return true;
+                Log.Debug("Checking if obs-websocket is available at {OBSUrl}:{OBSPortModern}..", this.LoadedConfig.OBSUrl, this.LoadedConfig.OBSPortModern);
+                _ = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortModern}");
+                break;
             }
             catch (Exception)
             {
-                Log.Warning("obs-websocket is not available, attempting fall back to legacy..");
+                Log.Warning("obs-websocket is not available, re-checking..");
+                await Task.Delay(1000);
 
-                try
+                if (attempt != this.obsAttempt)
                 {
-                    var response = await httpClient.GetAsync($"http://{this.LoadedConfig.OBSUrl}:{this.LoadedConfig.OBSPortLegacy}");
-                    Log.Warning("obs-websocket v4 is available. While still supported, you should update to obs websocket v5 here: https://github.com/obsproject/obs-websocket/releases");
-                    return false;
-                }
-                catch (Exception)
-                {
-                    Log.Warning("obs-websocket v4 is not available, re-checking..");
-                    await Task.Delay(1000);
-
-                    if (attempt != this.obsAttempt)
-                        return null;
-
-                    return await UseModernSocket();
+                    Log.Debug("OBS connection attempt dropped, the settings changed");
+                    return;
                 }
             }
         }
 
-        var modern = await UseModernSocket();
-
-        if (modern is null || attempt != this.obsAttempt)
+        if (attempt != this.obsAttempt)
         {
             Log.Debug("OBS connection attempt dropped, the settings changed");
             return;
         }
 
-        this.ObsClient = modern.Value ? ObsHandler.Initialize(this) : LegacyObsHandler.Initialize(this);
+        this.ObsClient = ObsHandler.Initialize(this);
     }
 
     // Same idea as obsAttempt: a start that waited for OBS while another one began must not create a second client
@@ -350,7 +338,6 @@ public class Program
         var old = this.LoadedConfig.Clone();
 
         foreach (var prop in typeof(Config).GetProperties())
-            // OBSPort is a write-only alias for old config files
             if (prop.CanRead && prop.CanWrite)
                 prop.SetValue(this.LoadedConfig, prop.GetValue(next));
 
@@ -370,7 +357,7 @@ public class Program
         else if (!current.DisplaySteamNotifications)
             this.steamNotifications = null;
 
-        var obsChanged = old.Recorder != current.Recorder || old.OBSUrl != current.OBSUrl || old.OBSPortModern != current.OBSPortModern || old.OBSPortLegacy != current.OBSPortLegacy || old.OBSPassword != current.OBSPassword;
+        var obsChanged = old.Recorder != current.Recorder || old.OBSUrl != current.OBSUrl || old.OBSPortModern != current.OBSPortModern || old.OBSPassword != current.OBSPassword;
         var beatSaberChanged = old.Mod != current.Mod || old.BeatSaberUrl != current.BeatSaberUrl || old.BeatSaberPort != current.BeatSaberPort || old.BeatSaberUseLegacyIfAvailable != current.BeatSaberUseLegacyIfAvailable;
 
         if (!obsChanged && !beatSaberChanged)

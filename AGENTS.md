@@ -6,16 +6,16 @@ Guidance for AI coding agents in this repo. Loaded every session, so only essent
 
 ## What this is
 
-BeatRecorder: .NET 10 app for Windows and Linux (self-contained single-file builds) that auto-starts/stops recordings from Beat Saber game state, with OBS or, on Linux, GPU Screen Recorder. Connects to a Beat Saber mod over websocket (DataPuller, HttpSiraStatus/http-status, BeatSaberPlus) and to OBS over obs-websocket (v5, fallback v4). Renames/deletes the finished recording by config rules. Steam VR notifications via OpenVR. Avalonia GUI (status window, history, settings, setup wizard) on top of the console app; the console path still works when `DisplayUI` is off or the GUI can't start. Config is `Settings.json` next to the exe; options documented in `CONFIG.md`.
+BeatRecorder: .NET 10 app for Windows and Linux (self-contained single-file builds) that auto-starts/stops recordings from Beat Saber game state, with OBS or, on Linux, GPU Screen Recorder. Connects to a Beat Saber mod over websocket (DataPuller, HttpSiraStatus/http-status, BeatSaberPlus) and to OBS over obs-websocket (v5). Renames/deletes the finished recording by config rules. Steam VR notifications via OpenVR. Avalonia GUI (status window, history, settings, setup wizard) on top of the console app; the console path still works when `DisplayUI` is off or the GUI can't start. Config is `Settings.json` next to the exe; options documented in `CONFIG.md`.
 
 ## Layout
 
 ```
 BeatRecorder/                 Main app (exe)
   Program.cs                  Startup: logger, config, update check, OBS + mod handler selection
-  Entities/                   Config.cs, SharedStatus (mod-independent state), per-mod payload classes (BeatSaber/), OBS messages (OBS/, OBS/Legacy/)
+  Entities/                   Config.cs, SharedStatus (mod-independent state), per-mod payload classes (BeatSaber/), OBS messages (OBS/)
   Util/BeatSaber/             BaseBeatSaberHandler (HandleFile: rename/delete rules) + one handler per mod (+ DataPuller legacy)
-  Util/OBS/                   BaseObsHandler (recording, manual start/stop, scene list), ObsHandler (v5), LegacyObsHandler (v4), GsrHandler (GPU Screen Recorder child process, Linux; SIGINT stops, SIGUSR2 pauses), GsrTools (lists and portal picker)
+  Util/OBS/                   BaseObsHandler (recording, manual start/stop, scene list), ObsHandler (obs-websocket v5), GsrHandler (GPU Screen Recorder child process, Linux; SIGINT stops, SIGUSR2 pauses), GsrTools (lists and portal picker)
   Util/OpenVR/                SteamNotifications, vendored EasyOpenVR, openvr_api.cs
   UI/                         Avalonia: App (theme resources/styles), StandardEasing (animation curve), GsrOptions (recorder options shared by wizard and settings), Ripple (button press effect), UiHost, MainWindow (status card + History/Settings tabs, hidden until the toggle button is used; close minimizes only with `DisplayUIMinimizeOnClose`), SettingsView (edits and applies config live), WizardWindow (first run or Settings button; `Util/ConnectionTester.cs` runs its connection tests), HistoryView (history tab, `Util/HistoryStore.cs` persists `history.json`, written at the end of `HandleFile`)
   Enums/, Global.cs           Enums; global usings (add new shared usings here)

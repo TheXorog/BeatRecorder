@@ -38,9 +38,9 @@ internal static class ConnectionTester
             : (false, "Nothing is listening there. Is Beat Saber running with the mod installed?");
     }
 
-    internal static async Task<(bool Ok, string Message)> TestObs(string host, string modernPort, string legacyPort, string password)
+    internal static async Task<(bool Ok, string Message)> TestObs(string host, string port, string password)
     {
-        if (!int.TryParse(modernPort, out var modern) || !int.TryParse(legacyPort, out var legacy))
+        if (!int.TryParse(port, out var modern))
             return (false, "A port isn't a number.");
 
         try
@@ -77,9 +77,7 @@ internal static class ConnectionTester
             if (ex is WebSocketException && await CanConnect(host, modern))
                 return (false, "OBS closed the connection. Is the password right?");
 
-            return await CanConnect(host, legacy)
-                ? (true, "Found OBS with the old websocket (v4). It works, but v5 is recommended.")
-                : (false, "Couldn't reach OBS. Is it running with the websocket server enabled (Tools > WebSocket Server Settings)?");
+            return (false, "Couldn't reach OBS. Is it running with the websocket server enabled (Tools > WebSocket Server Settings)?");
         }
     }
 

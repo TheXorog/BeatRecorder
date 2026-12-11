@@ -101,8 +101,6 @@
             <TextBox x:Name="ObsIpBox" />
             <TextBlock Text="OBS websocket port" Classes="caption" />
             <TextBox x:Name="ObsPortBox" />
-            <TextBlock Text="OBS websocket port (legacy v4)" Classes="caption" />
-            <TextBox x:Name="ObsLegacyPortBox" />
             <CheckBox x:Name="DisplayUiCheck" Content="Show this window (applies on next start)" />
           </StackPanel>
         </Expander>

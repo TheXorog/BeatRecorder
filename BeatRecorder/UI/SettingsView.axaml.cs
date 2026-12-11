@@ -145,7 +145,6 @@ public partial class SettingsView : UserControl
         this.BeatSaberPortBox.Text = this.config.BeatSaberPort;
         this.ObsIpBox.Text = this.config.OBSUrl;
         this.ObsPortBox.Text = this.config.OBSPortModern;
-        this.ObsLegacyPortBox.Text = this.config.OBSPortLegacy;
         this.DisplayUiCheck.IsChecked = this.config.DisplayUI;
         this.AutomaticRecordingCheck.IsChecked = this.config.AutomaticRecording;
 
@@ -174,7 +173,6 @@ public partial class SettingsView : UserControl
         this.ObsPasswordBox.IsEnabled = obs;
         this.ObsIpBox.IsEnabled = obs;
         this.ObsPortBox.IsEnabled = obs;
-        this.ObsLegacyPortBox.IsEnabled = obs;
 
         foreach (var control in new Control[] { this.MenuSceneBox, this.MenuScenePick, this.IngameSceneBox, this.IngameScenePick, this.PauseSceneBox, this.PauseScenePick })
             control.IsEnabled = obs;
@@ -232,7 +230,6 @@ public partial class SettingsView : UserControl
         this.config.BeatSaberPort = this.BeatSaberPortBox.Text ?? "";
         this.config.OBSUrl = this.ObsIpBox.Text ?? "";
         this.config.OBSPortModern = this.ObsPortBox.Text ?? "";
-        this.config.OBSPortLegacy = this.ObsLegacyPortBox.Text ?? "";
         this.config.DisplayUI = this.DisplayUiCheck.IsChecked == true;
         this.config.AutomaticRecording = this.AutomaticRecordingCheck.IsChecked == true;
 

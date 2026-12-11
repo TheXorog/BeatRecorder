@@ -102,7 +102,7 @@ public partial class WizardWindow : Window
     {
         this.ObsResult.Text = "Testing..";
 
-        var (ok, message) = await ConnectionTester.TestObs(this.ObsIpBox.Text ?? "", this.ObsPortBox.Text ?? "", this.config.OBSPortLegacy, this.ObsPasswordBox.Text ?? "");
+        var (ok, message) = await ConnectionTester.TestObs(this.ObsIpBox.Text ?? "", this.ObsPortBox.Text ?? "", this.ObsPasswordBox.Text ?? "");
         this.Show(this.ObsResult, ok, message);
     }
 
