@@ -23,13 +23,41 @@ BeatRecorder starts and stops your gameplay recording for you. It watches Beat S
 
 ## Screenshots
 
-<details>
-<summary>Show screenshots</summary>
-
 <p align="center"><img src="docs/images/status.png" width="420" alt="Status window"></p>
-<p align="center"><img src="docs/images/history.png" width="280" alt="History"> <img src="docs/images/settings-obs.png" width="280" alt="Settings with OBS"> <img src="docs/images/settings.png" width="280" alt="Settings with GPU Screen Recorder"></p>
-<p align="center"><img src="docs/images/wizard-welcome.png" width="220" alt="Setup wizard: welcome"> <img src="docs/images/wizard-mod.png" width="220" alt="Setup wizard: mod"> <img src="docs/images/wizard-recorder.png" width="220" alt="Setup wizard: recorder"> <img src="docs/images/wizard-done.png" width="220" alt="Setup wizard: summary"></p>
-<p align="center"><img src="docs/images/files.png" width="600" alt="A recording named by the file format"></p>
+
+<details>
+<summary>Additional screenshots</summary>
+<br>
+<table align="center">
+  <tr><th colspan="12">History and settings</th></tr>
+  <tr>
+    <td align="center" colspan="4"><img src="docs/images/history.png" width="260" alt="History"></td>
+    <td align="center" colspan="4"><img src="docs/images/settings-obs.png" width="260" alt="Settings with OBS"></td>
+    <td align="center" colspan="4"><img src="docs/images/settings.png" width="260" alt="Settings with GPU Screen Recorder"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="4">History</td>
+    <td align="center" colspan="4">Settings (OBS)</td>
+    <td align="center" colspan="4">Settings (GPU Screen Recorder)</td>
+  </tr>
+  <tr><th colspan="12">Setup wizard</th></tr>
+  <tr>
+    <td align="center" colspan="3"><img src="docs/images/wizard-welcome.png" width="200" alt="Setup wizard: welcome"></td>
+    <td align="center" colspan="3"><img src="docs/images/wizard-mod.png" width="200" alt="Setup wizard: mod"></td>
+    <td align="center" colspan="3"><img src="docs/images/wizard-recorder.png" width="200" alt="Setup wizard: recorder"></td>
+    <td align="center" colspan="3"><img src="docs/images/wizard-done.png" width="200" alt="Setup wizard: summary"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3">Welcome</td>
+    <td align="center" colspan="3">Mod</td>
+    <td align="center" colspan="3">Recorder</td>
+    <td align="center" colspan="3">Summary</td>
+  </tr>
+  <tr><th colspan="12">Recordings</th></tr>
+  <tr>
+    <td align="center" colspan="12"><img src="docs/images/files.png" width="600" alt="A recording named by the file format"></td>
+  </tr>
+</table>
 
 </details>
 
