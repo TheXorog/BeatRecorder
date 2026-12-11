@@ -109,12 +109,11 @@
       </StackPanel>
     </ScrollViewer>
 
-    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="6" Margin="0,8,0,0">
-      <Button Grid.Column="0" Classes="subtle" Content="Check for updates" Click="CheckForUpdates_Click" />
-      <Button Grid.Column="1" Classes="subtle" Content="Restart" Click="Restart_Click" />
-      <Button x:Name="WizardButton" Grid.Column="2" Classes="subtle" Content="Setup wizard" Click="Wizard_Click" HorizontalAlignment="Left" />
-      <TextBlock x:Name="SavedText" Grid.Column="3" Classes="muted" VerticalAlignment="Center" HorizontalAlignment="Right" />
-      <Button Grid.Column="4" Classes="accent" Content="Save" Click="Save_Click" />
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" Margin="0,8,0,0">
+      <Button Grid.Column="0" Classes="subtle" Content="Restart" Click="Restart_Click" />
+      <Button x:Name="WizardButton" Grid.Column="1" Classes="subtle" Content="Setup wizard" Click="Wizard_Click" HorizontalAlignment="Left" />
+      <TextBlock x:Name="SavedText" Grid.Column="2" Classes="muted" VerticalAlignment="Center" HorizontalAlignment="Right" />
+      <Button Grid.Column="3" Classes="accent" Content="Save" Click="Save_Click" />
     </Grid>
   </Grid>
 </UserControl>

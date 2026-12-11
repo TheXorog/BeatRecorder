@@ -200,9 +200,6 @@ public partial class SettingsView : UserControl
 
     private void Restart_Click(object sender, RoutedEventArgs e) => UiHost.Restart();
 
-    private void CheckForUpdates_Click(object sender, RoutedEventArgs e)
-        => _ = Process.Start(new ProcessStartInfo("https://github.com/TheXorog/BeatRecorder/releases") { UseShellExecute = true });
-
     private void Save()
     {
         this.config.Mod = (this.ModBox.SelectedItem as ComboBoxItem)?.Content as string ?? this.config.Mod;
