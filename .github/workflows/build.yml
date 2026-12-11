@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, flag: --win }
+          - { rid: linux-x64, flag: --linux }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # CI builds are nightlies: keep the semver, replace any suffix (RC2) with the date and short sha. build.sh names the file after it
+      - name: Stamp nightly version
+        run: sed -i -E "s/(Version = \"[0-9.]+)[^\"]*\"/\1-nightly-$(date -u +%F)-${GITHUB_SHA::5}\"/" BeatRecorder/Program.cs
+
+      - name: Publish ${{ matrix.rid }}
+        run: ./build.sh --no-open ${{ matrix.flag }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeatRecorder-${{ matrix.rid }}-${{ github.sha }}
+          path: publish/BeatRecorder-*
+          if-no-files-found: error
+          retention-days: 30
+
+  cleanup:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEEP: 3
+    steps:
+      # Keeps the artifacts of the newest commits (names end in the commit sha), deletes the rest
+      - name: Delete old artifacts
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/actions/artifacts?per_page=100" --jq '.artifacts[] | [.id, .created_at, .name] | @tsv' \
+            | sort -t$'\t' -k2,2r \
+            | awk -F'\t' -v keep="$KEEP" '{ n = split($3, p, "-"); sha = p[n]; if (!(sha in seen)) { seen[sha] = ++count } if (seen[sha] > keep) print $1 }' \
+            | while read -r id; do
+                echo "Deleting artifact $id"
+                gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+              done

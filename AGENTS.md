@@ -21,13 +21,14 @@ BeatRecorder/                 Main app (exe)
   Enums/, Global.cs           Enums; global usings (add new shared usings here)
   Dependencies/               Git submodule Xorog.UniversalExtensions (from git.fortunevale.de; read only here, change upstream)
 CONFIG.md, README.md          User docs
+.github/workflows/            CI: build.sh per platform, artifacts per commit
 ```
 
 ## Build and run
 
 - `dotnet build BeatRecorder.sln`. Clone with `--recurse-submodules` (or `git submodule update --init`).
 - On Linux add `-p:EnableWindowsTargeting=true` when building the Windows target; the Linux build runs here.
-- No tests, no CI. **After changes, run the build and make sure it is clean**.
+- No tests. CI (`.github/workflows/build.yml`) publishes both platforms on every push and PR and uploads them as per-commit artifacts; CI stamps the version as `<semver>-nightly-<date>-<sha5>` (the `RC` suffix is replaced). **After changes, run the build and make sure it is clean**.
 - Release: `./build.sh` publishes single-file self-contained `win-x64` and `linux-x64` builds into `publish/` as `BeatRecorder-<version>-<rid>[.exe]` (version read from `Program.Version`) and opens it (`--win`/`--linux` build one, `--no-open` skips opening). Published builds are compressed and partially trimmed (~25 MB each); if something breaks only in a published build, suspect trimming (reflection) first. Non-`win` runtimes fall back to `net10.0` in the csproj; the Linux build compiles with CA1416 warnings (System.Drawing is Windows-only at runtime). Version string lives in `Program.Version` and must match the GitHub release tag (update check compares them).
 
 ## Conventions
