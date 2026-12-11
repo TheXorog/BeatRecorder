@@ -20,8 +20,9 @@ public class SteamNotifications
 
             try
             {
-                InfoIcon = new($"{AppDomain.CurrentDomain.BaseDirectory}Assets\\Info.png");
-                ErrorIcon = new($"{AppDomain.CurrentDomain.BaseDirectory}Assets\\Error.png");
+                var assembly = typeof(SteamNotifications).Assembly;
+                InfoIcon = new(assembly.GetManifestResourceStream("Info.png"));
+                ErrorIcon = new(assembly.GetManifestResourceStream("Error.png"));
             }
             catch (Exception ex)
             {

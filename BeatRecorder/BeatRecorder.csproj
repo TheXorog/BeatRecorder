@@ -63,17 +63,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Assets\Error.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
+    <!-- Embedded: a single-file build has no Assets folder next to the exe -->
+    <EmbeddedResource Include="Assets\Error.png" LogicalName="Error.png" />
+    <EmbeddedResource Include="Assets\Info.png" LogicalName="Info.png" />
     <None Update="Assets\Icon.png">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
-    <None Update="Assets\Info.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="openvr_api.dll">
+    <!-- Windows only, the Linux build has no use for it and the bundler flags it -->
+    <None Update="openvr_api.dll" Condition="$(RuntimeIdentifier.StartsWith('win'))">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
