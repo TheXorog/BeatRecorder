@@ -107,6 +107,9 @@ public partial class MainWindow : Window
         this.ToolsIcon.Data = IconGeometry(visible ? "IconExpandLess" : "IconExpandMore");
     }
 
+    private void Update_Click(object sender, RoutedEventArgs e)
+        => _ = Process.Start(new ProcessStartInfo(this.program.UpdateUrl) { UseShellExecute = true });
+
     private void HistoryTab_Click(object sender, RoutedEventArgs e) => this.SelectTab(0);
 
     private void SettingsTab_Click(object sender, RoutedEventArgs e) => this.SelectTab(1);
@@ -252,6 +255,7 @@ public partial class MainWindow : Window
                 {
                     this.Warning.Text = string.Join('\n', warnings);
                     this.WarningCard.IsVisible = warnings.Count > 0;
+                    this.UpdateButton.IsVisible = !this.program.UpdateUrl.IsNullOrWhiteSpace();
                     this.Topmost = this.program.LoadedConfig.DisplayUITopmost;
                     this.QuitButton.IsVisible = this.program.LoadedConfig.DisplayUIMinimizeOnClose;
 

@@ -43,6 +43,11 @@ public class Program
     /// </summary>
     internal string UpdateNotice { get; private set; } = "";
 
+    /// <summary>
+    /// The release page of the newer version, empty while up to date
+    /// </summary>
+    internal string UpdateUrl { get; private set; } = "";
+
     private readonly ManualResetEventSlim ConfigLoaded = new(false);
 
 
@@ -190,6 +195,7 @@ public class Program
                             Log.Warning("You're running an outdated version of BeatRecorder, please update at https://github.com/TheXorog/BeatRecorder/releases/latest. What changed in the new version:\n\n{Changelog}\n", repo.Body);
 
                         this.UpdateNotice = $"Version {repo.TagName} is available.";
+                        this.UpdateUrl = repo.HtmlUrl ?? "https://github.com/TheXorog/BeatRecorder/releases";
                     }
 
                     announced = repo.TagName;
