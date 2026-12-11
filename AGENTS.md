@@ -46,10 +46,6 @@ CONFIG.md, README.md          User docs
 - Commits: `type(component): what changed`, `type` one of `feat`, `fix`, `refactor`, `chore`; body explains *why*. One logical change per commit. Remote is GitHub (`TheXorog/BeatRecorder`), `gh` works. Never commit `Settings.json`, `history.json`, `gsr_portal_token`, `logs/`, `*.user`, or secrets. Don't add dependencies without good reason. No AI attribution anywhere: no `Co-Authored-By` lines, no "generated with" footers in commits, PRs or code.
 - Don't edit vendored code (`Dependencies/`, `EasyOpenVR`, `openvr_api.cs`).
 
-## Known issues
-
-- `DataPullerHandler.cs:147` and `DataPullerLegacyHandler.cs:150`: `this.IsPaused && _status.LevelPaused` can never be true (pause scene/recording never trigger); should be `!this.IsPaused && _status.LevelPaused`. Fix when touching those files.
-
 ## Keep text lean
 
 No bloated text anywhere: log messages, config docs, comments, commit bodies. Say once, short. Text earns its place only when it tells the reader something they couldn't see otherwise.

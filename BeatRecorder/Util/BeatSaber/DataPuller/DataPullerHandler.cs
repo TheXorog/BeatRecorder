@@ -144,7 +144,7 @@ internal class DataPullerHandler : BaseBeatSaberHandler
 
             if (this.IsPaused != _status.LevelPaused)
             {
-                if (this.IsPaused && _status.LevelPaused)
+                if (!this.IsPaused && _status.LevelPaused)
                 {
                     this.IsPaused = true;
                     Log.Information("Song paused.");
