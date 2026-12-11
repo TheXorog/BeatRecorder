@@ -55,10 +55,17 @@ public partial class MainWindow : Window
 
     internal async void OpenWizard()
     {
-        await new WizardWindow(this.program).ShowDialog(this);
+        try
+        {
+            await new WizardWindow(this.program).ShowDialog(this);
 
-        // The wizard saved on its own, the settings tab still shows the old values
-        this.Settings.Reload();
+            // The wizard saved on its own, the settings tab still shows the old values
+            this.Settings.Reload();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError("Failed to open the setup wizard", ex);
+        }
     }
 
     /// <summary>

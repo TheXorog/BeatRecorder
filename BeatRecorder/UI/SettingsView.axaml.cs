@@ -196,7 +196,8 @@ public partial class SettingsView : UserControl
 
     private void Save_Click(object sender, RoutedEventArgs e) => this.Save();
 
-    private void Wizard_Click(object sender, RoutedEventArgs e) => (this.VisualRoot as MainWindow)?.OpenWizard();
+    // VisualRoot is an internal host in Avalonia 12, the window is the TopLevel
+    private void Wizard_Click(object sender, RoutedEventArgs e) => (TopLevel.GetTopLevel(this) as MainWindow)?.OpenWizard();
 
     private void Restart_Click(object sender, RoutedEventArgs e) => UiHost.Restart();
 
