@@ -25,6 +25,8 @@ for rid in "${rids[@]}"; do
   echo "==> $rid"
   tmp="$out/.tmp-$rid"
   rm -rf "$tmp"
+  # Old versions of this platform's binary only; configs and logs next to them stay
+  rm -f "$out"/BeatRecorder-*-"$rid" "$out"/BeatRecorder-*-"$rid".exe
   dotnet publish BeatRecorder/BeatRecorder.csproj \
     -c Release -r "$rid" \
     -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false \
