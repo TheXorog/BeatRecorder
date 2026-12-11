@@ -25,17 +25,16 @@
   <g filter="url(#glow)">
     <g transform="rotate(-45 256 256)">
       <rect x="150" y="238" width="310" height="36" rx="18" fill="url(#blue)"/>
-      <rect x="62" y="230" width="96" height="52" rx="12" fill="#c9c9d1"/>
     </g>
     <g transform="rotate(45 256 256)">
       <rect x="52" y="238" width="310" height="36" rx="18" fill="url(#red)"/>
-      <rect x="354" y="230" width="96" height="52" rx="12" fill="#c9c9d1"/>
     </g>
   </g>
+  <g transform="rotate(-45 256 256)"><rect x="62" y="230" width="96" height="52" rx="12" fill="#c9c9d1"/></g>
+  <g transform="rotate(45 256 256)"><rect x="354" y="230" width="96" height="52" rx="12" fill="#c9c9d1"/></g>
 
   <!-- record dot -->
   <circle cx="256" cy="256" r="74" fill="#16161b"/>
   <circle cx="256" cy="256" r="74" fill="none" stroke="#fff" stroke-width="9"/>
   <circle cx="256" cy="256" r="52" fill="#e5283a"/>
-  <ellipse cx="242" cy="238" rx="17" ry="9" fill="#fff" opacity="0.28" transform="rotate(-35 242 238)"/>
 </svg>
