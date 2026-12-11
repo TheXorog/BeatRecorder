@@ -12,6 +12,9 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishTrimmed>true</PublishTrimmed>
     <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <!-- CA1416: System.Drawing is Windows-only, the Linux build only hits it in the cover code that already tolerates failure.
+         IL2026/IL2075/IL2104: trim warnings from vendored EasyOpenVR, UniversalExtensions and packages we can't change -->
+    <NoWarn>$(NoWarn);CA1416;IL2026;IL2075;IL2104</NoWarn>
     <TrimMode>partial</TrimMode>
     <StartupObject>BeatRecorder.Program</StartupObject>
     <Nullable>disable</Nullable>
