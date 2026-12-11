@@ -14,7 +14,8 @@
     <Border Classes="card">
       <StackPanel Spacing="12">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-          <Border Grid.Column="0" Width="104" Height="104" CornerRadius="7.5" ClipToBounds="True" Background="{StaticResource InputBrush}">
+          <!-- Corner radius of the card (10) minus its padding (7) and border (1) keeps the gap even -->
+          <Border Grid.Column="0" Width="104" Height="104" CornerRadius="2" ClipToBounds="True" Background="{StaticResource InputBrush}">
             <Image x:Name="Cover" Stretch="UniformToFill" />
           </Border>
 
@@ -39,7 +40,7 @@
           </StackPanel>
 
           <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right">
-            <Button x:Name="QuitButton" Classes="subtle" Content="Quit" Click="Quit_Click" HorizontalAlignment="Right" />
+            <Button x:Name="QuitButton" Classes="subtle" Click="Quit_Click" HorizontalAlignment="Right" ToolTip.Tip="Quit"><PathIcon Data="{StaticResource IconPowerSettingsNew}" /></Button>
           </StackPanel>
         </Grid>
 
@@ -51,28 +52,49 @@
           <StackPanel Grid.Column="4"><TextBlock Text="RECORDING" Classes="caption" /><TextBlock x:Name="ProgressText" Text="00:00" Classes="stat" /></StackPanel>
         </Grid>
 
-        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
-          <Button x:Name="RecordButton" Grid.Column="0" Classes="accent" Content="Record" IsEnabled="False" Click="Record_Click" MinWidth="84" />
-          <Button x:Name="PauseButton" Grid.Column="1" Classes="subtle" Content="Pause" IsEnabled="False" Click="Pause_Click" MinWidth="84" />
-          <ComboBox x:Name="SceneBox" Grid.Column="2" HorizontalAlignment="Stretch" IsEnabled="False" PlaceholderText="OBS scene" SelectionChanged="Scene_Changed" />
-        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+          <Button x:Name="RecordButton" Classes="accent" IsEnabled="False" Click="Record_Click" MinWidth="104" VerticalContentAlignment="Center"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon x:Name="RecordIcon" Data="{StaticResource IconFiberManualRecord}" /><TextBlock x:Name="RecordText" Text="Record" /></StackPanel></Button>
+          <Button x:Name="PauseButton" Classes="subtle" IsEnabled="False" Click="Pause_Click" MinWidth="104" VerticalContentAlignment="Center"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon x:Name="PauseIcon" Data="{StaticResource IconPause}" /><TextBlock x:Name="PauseText" Text="Pause" /></StackPanel></Button>
+          <ComboBox x:Name="SceneBox" Width="220" VerticalContentAlignment="Center" IsEnabled="False" PlaceholderText="OBS scene" SelectionChanged="Scene_Changed" />
+        </StackPanel>
+
+        <Border x:Name="WarningCard" IsVisible="False" BorderThickness="0,1,0,0" BorderBrush="{StaticResource CardBorderBrush}" Padding="0,12,0,0">
+          <TextBlock x:Name="Warning" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource RecBrush}" />
+        </Border>
       </StackPanel>
     </Border>
 
-    <Border x:Name="WarningCard" Classes="card" IsVisible="False" BorderBrush="{StaticResource RecBrush}">
-      <TextBlock x:Name="Warning" TextWrapping="Wrap" Foreground="{StaticResource RecBrush}" />
+    <!-- Collapsed by animating Height and the margin that cancels the StackPanel spacing -->
+    <Border x:Name="TabsHost" Height="0" Margin="0,0,0,-10" ClipToBounds="True" IsHitTestVisible="False">
+      <Border.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Height" Duration="0:0:0.28" Easing="{StaticResource StandardEase}" />
+          <ThicknessTransition Property="Margin" Duration="0:0:0.28" Easing="{StaticResource StandardEase}" />
+        </Transitions>
+      </Border.Transitions>
+      <Grid RowDefinitions="*,Auto" Height="380" VerticalAlignment="Top">
+        <Panel x:Name="Pages" ClipToBounds="True">
+          <ui:HistoryView x:Name="History" Classes="page" />
+          <ui:SettingsView x:Name="Settings" Classes="page" />
+        </Panel>
+
+        <Panel Grid.Row="1" x:Name="TabBar" Margin="0,4,0,0">
+          <Grid ColumnDefinitions="*,*">
+            <Button x:Name="HistoryTab" Classes="tab active" Click="HistoryTab_Click"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource IconHistory}" /><TextBlock Text="History" /></StackPanel></Button>
+            <Button x:Name="SettingsTab" Grid.Column="1" Classes="tab" Click="SettingsTab_Click"><StackPanel Orientation="Horizontal" Spacing="6"><PathIcon Data="{StaticResource IconSettings}" /><TextBlock Text="Settings" /></StackPanel></Button>
+          </Grid>
+          <Border x:Name="TabIndicator" Height="2" VerticalAlignment="Top" HorizontalAlignment="Left" Background="{StaticResource AccentTextBrush}" IsHitTestVisible="False">
+            <Border.Transitions>
+              <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25" Easing="{StaticResource StandardEase}" />
+              </Transitions>
+            </Border.Transitions>
+          </Border>
+        </Panel>
+      </Grid>
     </Border>
 
-    <TabControl x:Name="Tabs" TabStripPlacement="Bottom" Height="380" IsVisible="False">
-      <TabItem Header="History">
-        <ui:HistoryView x:Name="History" />
-      </TabItem>
-      <TabItem Header="Settings">
-        <ui:SettingsView x:Name="Settings" />
-      </TabItem>
-    </TabControl>
-
-    <Button x:Name="ToolsButton" Classes="tools" Content="Show history &amp; settings ▾" Click="Tools_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+    <Button x:Name="ToolsButton" Classes="tools" Click="Tools_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center"><TextBlock x:Name="ToolsText" Text="Show history &amp; settings" VerticalAlignment="Center" /><PathIcon x:Name="ToolsIcon" Data="{StaticResource IconExpandMore}" /></StackPanel></Button>
   </StackPanel>
   </LayoutTransformControl>
 </Window>

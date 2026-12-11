@@ -51,6 +51,9 @@ public partial class SettingsView : UserControl
         }
         this.PlaceholderButton.Flyout = menu;
 
+        // The checkbox sits in a row with its help tip, which has to go with it
+        ((Control)this.SteamNotificationsCheck.Parent).IsVisible = OperatingSystem.IsWindows();
+
         this.ConnectScenePicker(this.MenuScenePick, this.MenuSceneBox);
         this.ConnectScenePicker(this.IngameScenePick, this.IngameSceneBox);
         this.ConnectScenePicker(this.PauseScenePick, this.PauseSceneBox);
@@ -190,7 +193,7 @@ public partial class SettingsView : UserControl
         if (this.loading)
             return;
 
-        this.BeatSaberPortBox.Text = Config.DefaultPort((this.ModBox.SelectedItem as ComboBoxItem)?.Content as string);
+        this.BeatSaberPortBox.Text = Config.DefaultPort((this.ModBox.SelectedItem as ComboBoxItem)?.Tag as string);
     }
 
     private void Save_Click(object sender, RoutedEventArgs e) => this.Save();
@@ -202,7 +205,7 @@ public partial class SettingsView : UserControl
 
     private void Save()
     {
-        this.config.Mod = (this.ModBox.SelectedItem as ComboBoxItem)?.Content as string ?? this.config.Mod;
+        this.config.Mod = (this.ModBox.SelectedItem as ComboBoxItem)?.Tag as string ?? this.config.Mod;
         this.config.Recorder = this.UsesGsr ? "gsr" : "obs";
         this.Gsr.Apply(this.config);
         this.config.OBSPassword = this.ObsPasswordBox.Text ?? "";
@@ -235,6 +238,14 @@ public partial class SettingsView : UserControl
 
         this.program.SaveConfig(this.config);
         this.ShowNotice(null);
-        this.SavedText.Text = $"Saved {DateTime.Now:HH:mm:ss}";
+
+        // Confirmation on the button itself, then back to normal
+        this.SaveText.Text = "Saved";
+        this.SaveIcon.Data = (Avalonia.Media.Geometry)Avalonia.Application.Current.FindResource("IconCheck");
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            this.SaveText.Text = "Save";
+            this.SaveIcon.Data = (Avalonia.Media.Geometry)Avalonia.Application.Current.FindResource("IconSave");
+        }, TimeSpan.FromSeconds(2));
     }
 }

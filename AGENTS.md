@@ -18,6 +18,7 @@ BeatRecorder/                 Main app (exe)
   Util/OBS/                   BaseObsHandler (recording, manual start/stop, scene list), ObsHandler (obs-websocket v5), GsrHandler (GPU Screen Recorder child process, Linux; SIGINT stops, SIGUSR2 pauses), GsrTools (lists and portal picker)
   Util/OpenVR/                SteamNotifications, vendored EasyOpenVR, openvr_api.cs
   UI/                         Avalonia: App (theme resources/styles), StandardEasing (animation curve), GsrOptions (recorder options shared by wizard and settings), Ripple (button press effect), UiHost, MainWindow (status card + History/Settings tabs, hidden until the toggle button is used; close minimizes only with `DisplayUIMinimizeOnClose`), SettingsView (edits and applies config live), WizardWindow (first run or Settings button; `Util/ConnectionTester.cs` runs its connection tests), HistoryView (history tab, `Util/HistoryStore.cs` persists `history.json`, written at the end of `HandleFile`)
+  Assets/Icons/               Material Icons SVGs (Apache 2.0); their paths are copied into `App.axaml` as `StreamGeometry` resources (`IconX`), used with `PathIcon`
   Enums/, Global.cs           Enums; global usings (add new shared usings here)
   Dependencies/               Git submodule Xorog.UniversalExtensions (from git.fortunevale.de; read only here, change upstream)
 CONFIG.md, README.md          User docs

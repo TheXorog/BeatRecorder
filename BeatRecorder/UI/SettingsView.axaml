@@ -8,110 +8,120 @@
     </Border>
 
     <ScrollViewer x:Name="Scroller" Grid.Row="1">
-      <StackPanel Spacing="10" Margin="0,0,12,0">
+      <StackPanel Spacing="12" Margin="0,0,12,0">
 
-        <Border Classes="card">
-          <StackPanel Spacing="6">
-            <TextBlock Text="Connection" Classes="heading" />
-            <TextBlock Text="Beat Saber mod" Classes="caption" />
+        <Border Classes="card" Padding="12">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconSettingsEthernet}" Foreground="{StaticResource AccentTextBrush}" /><TextBlock Text="Connection" Classes="heading" Margin="0" VerticalAlignment="Center" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Beat Saber mod" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Which Beat Saber mod BeatRecorder gets the game state from. It must be installed in the game." /></StackPanel>
             <ComboBox x:Name="ModBox" HorizontalAlignment="Stretch" SelectionChanged="ModBox_SelectionChanged">
-              <ComboBoxItem Content="http-status" />
-              <ComboBoxItem Content="datapuller" />
-              <ComboBoxItem Content="beatsaberplus" />
+              <ComboBoxItem Content="HttpSiraStatus" Tag="http-status" />
+              <ComboBoxItem Content="DataPuller" Tag="datapuller" />
+              <ComboBoxItem Content="BeatSaberPlus" Tag="beatsaberplus" />
             </ComboBox>
-            <StackPanel x:Name="RecorderPanel" Spacing="4" Margin="0,6,0,0" IsVisible="False">
-              <TextBlock Text="Recorder" Classes="caption" />
+            <StackPanel x:Name="RecorderPanel" Spacing="4" Margin="0,4,0,0" IsVisible="False">
+              <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Recorder" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="What records the game: OBS (via its websocket) or GPU Screen Recorder (Linux only)." /></StackPanel>
               <ComboBox x:Name="RecorderBox" HorizontalAlignment="Stretch" SelectionChanged="RecorderBox_SelectionChanged">
                 <ComboBoxItem Content="OBS" Tag="obs" />
                 <ComboBoxItem Content="GPU Screen Recorder" Tag="gsr" />
               </ComboBox>
             </StackPanel>
-            <TextBlock Text="OBS websocket password" Classes="caption" Margin="0,6,0,0" />
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,4,0,0"><TextBlock Text="OBS websocket password" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="The password from OBS under Tools, WebSocket Server Settings. Leave empty if you have none." /></StackPanel>
             <TextBox x:Name="ObsPasswordBox" PasswordChar="*" />
           </StackPanel>
         </Border>
 
-        <Border Classes="card">
-          <StackPanel Spacing="6">
-            <TextBlock Text="Recording" Classes="heading" />
-            <TextBlock Text="File format" Classes="caption" />
+        <Border Classes="card" Padding="12">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconVideocam}" Foreground="{StaticResource AccentTextBrush}" /><TextBlock Text="Recording" Classes="heading" Margin="0" VerticalAlignment="Center" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="File format" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="How finished recordings are named. Insert adds placeholders such as the song name or rank." /></StackPanel>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
               <TextBox x:Name="FileFormatBox" Grid.Column="0" />
-              <Button x:Name="PlaceholderButton" Grid.Column="1" Classes="accent" Content="Insert.." />
+              <Button x:Name="PlaceholderButton" Grid.Column="1" Classes="accent" Padding="12,0"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconAdd}" /><TextBlock Text="Insert.." /></StackPanel></Button>
             </Grid>
-            <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="6" Margin="0,6,0,0">
-              <TextBlock Grid.Column="0" Text="Stop recording delay" VerticalAlignment="Center" />
+            <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="6">
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="Stop recording delay" VerticalAlignment="Center" /><ui:HelpTip Text="Seconds to keep recording after the song ends." /></StackPanel>
               <NumericUpDown x:Name="StopDelayBox" Grid.Column="1" Minimum="0" Maximum="20" FormatString="0" />
               <TextBlock Grid.Column="2" Text="seconds" Classes="muted" VerticalAlignment="Center" />
             </Grid>
             <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="6">
-              <TextBlock Grid.Column="0" Text="Delete if shorter than" VerticalAlignment="Center" />
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="Delete if shorter than" VerticalAlignment="Center" /><ui:HelpTip Text="Recordings shorter than this many seconds are deleted. 0 keeps everything." /></StackPanel>
               <NumericUpDown x:Name="DeleteShorterBox" Grid.Column="1" Minimum="0" Maximum="3600" FormatString="0" />
               <TextBlock Grid.Column="2" Text="seconds" Classes="muted" VerticalAlignment="Center" />
             </Grid>
-            <CheckBox x:Name="DeleteQuitCheck" Content="Delete if the song was quit" />
-            <CheckBox x:Name="DeleteQuitSoftFailedCheck" Content="Delete if quit after soft-failing" />
-            <CheckBox x:Name="DeleteFailedCheck" Content="Delete if the song was failed" />
-            <CheckBox x:Name="DeleteSoftFailedCheck" Content="Delete if soft-failed" />
-            <CheckBox x:Name="PauseOnIngamePauseCheck" Content="Pause the recording when the game is paused" />
-            <CheckBox x:Name="AutomaticRecordingCheck" Content="Record automatically" />
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="DeleteQuitCheck" Content="Delete if the song was quit" /><ui:HelpTip Text="Delete the recording if you quit the song before it ended." /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="DeleteQuitSoftFailedCheck" Content="Delete if quit after soft-failing" /><ui:HelpTip Text="Delete the recording if you quit after failing with No-Fail on." /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="DeleteFailedCheck" Content="Delete if the song was failed" /><ui:HelpTip Text="Delete the recording if you failed the song." /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="DeleteSoftFailedCheck" Content="Delete if soft-failed" /><ui:HelpTip Text="Delete the recording if you finished the song but failed with No-Fail on." /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="PauseOnIngamePauseCheck" Content="Pause the recording when the game is paused" /><ui:HelpTip Text="Pause the recording while the game is paused, resume it afterwards." /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="AutomaticRecordingCheck" Content="Record automatically" /><ui:HelpTip Text="Start and stop recordings automatically from the game state. When off, only the Record button starts one." /></StackPanel>
           </StackPanel>
         </Border>
 
-        <Border Classes="card">
-          <StackPanel Spacing="6">
-            <TextBlock Text="OBS scenes" Classes="heading" />
-            <TextBlock Text="Menu scene (exact name)" Classes="caption" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="MenuSceneBox" PlaceholderText="Don't switch scene when going into the menu" /><Button x:Name="MenuScenePick" Grid.Column="1" Classes="subtle" Content="Pick ▾" /></Grid>
-            <TextBlock Text="Ingame scene (exact name)" Classes="caption" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="IngameSceneBox" PlaceholderText="Don't switch scene when going ingame" /><Button x:Name="IngameScenePick" Grid.Column="1" Classes="subtle" Content="Pick ▾" /></Grid>
-            <TextBlock Text="Pause scene (exact name)" Classes="caption" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="PauseSceneBox" PlaceholderText="Don't switch scene when pausing the game" /><Button x:Name="PauseScenePick" Grid.Column="1" Classes="subtle" Content="Pick ▾" /></Grid>
+        <Border Classes="card" Padding="12">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconLayers}" Foreground="{StaticResource AccentTextBrush}" /><TextBlock Text="OBS scenes" Classes="heading" Margin="0" VerticalAlignment="Center" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,4,0,0"><TextBlock Text="Menu scene (exact name)" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Scene OBS switches to when you enter the menu. Leave empty to not switch." /></StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="MenuSceneBox" PlaceholderText="Don't switch scene when going into the menu" /><Button x:Name="MenuScenePick" Grid.Column="1" Classes="secondary" Padding="12,0"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock Text="Pick" /><PathIcon Data="{StaticResource IconExpandMore}" /></StackPanel></Button></Grid>
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,4,0,0"><TextBlock Text="Ingame scene (exact name)" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Scene OBS switches to when a song starts. Leave empty to not switch." /></StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="IngameSceneBox" PlaceholderText="Don't switch scene when going ingame" /><Button x:Name="IngameScenePick" Grid.Column="1" Classes="secondary" Padding="12,0"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock Text="Pick" /><PathIcon Data="{StaticResource IconExpandMore}" /></StackPanel></Button></Grid>
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,4,0,0"><TextBlock Text="Pause scene (exact name)" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Scene OBS switches to when you pause a song. Also set the ingame scene, otherwise BeatRecorder can't switch back." /></StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6"><TextBox x:Name="PauseSceneBox" PlaceholderText="Don't switch scene when pausing the game" /><Button x:Name="PauseScenePick" Grid.Column="1" Classes="secondary" Padding="12,0"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock Text="Pick" /><PathIcon Data="{StaticResource IconExpandMore}" /></StackPanel></Button></Grid>
           </StackPanel>
         </Border>
 
-        <Border x:Name="GsrCard" Classes="card" IsVisible="False">
-          <StackPanel Spacing="6">
-            <TextBlock Text="GPU Screen Recorder" Classes="heading" />
+        <Border x:Name="GsrCard" Classes="card" Padding="12" IsVisible="False">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconMemory}" Foreground="{StaticResource AccentTextBrush}" /><TextBlock Text="GPU Screen Recorder" Classes="heading" Margin="0" VerticalAlignment="Center" /></StackPanel>
             <ui:GsrOptions x:Name="Gsr" />
           </StackPanel>
         </Border>
 
-        <Border Classes="card">
-          <StackPanel Spacing="6">
-            <TextBlock Text="Interface" Classes="heading" />
-            <CheckBox x:Name="TopmostCheck" Content="Keep BeatRecorder on top" />
-            <CheckBox x:Name="MinimizeOnCloseCheck" Content="Minimize instead of exiting when the window is closed" />
-            <TextBlock Text="Scale (1 = 100%, try 1.5 in VR)" Classes="caption" Margin="0,6,0,0" />
+        <Border Classes="card" Padding="12">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconTune}" Foreground="{StaticResource AccentTextBrush}" /><TextBlock Text="Interface" Classes="heading" Margin="0" VerticalAlignment="Center" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="TopmostCheck" Content="Keep BeatRecorder on top" /><ui:HelpTip Text="Keep the window above other windows." /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="MinimizeOnCloseCheck" Content="Minimize instead of exiting when the window is closed" /><ui:HelpTip Text="Closing the window minimizes it and shows a Quit button, so a stray click can't end a running recording." /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,4,0,0"><TextBlock Text="Scale (1 = 100%, try 1.2 in VR)" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Size of the whole window: 1 is 100%, from 0.5 to 3." /></StackPanel>
             <NumericUpDown x:Name="ScaleBox" Minimum="0.5" Maximum="3" Increment="0.1" FormatString="0.0" HorizontalAlignment="Left" MinWidth="140" />
-            <CheckBox x:Name="SteamNotificationsCheck" Content="Steam VR notifications (experimental, Windows only)" />
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="SteamNotificationsCheck" Content="Steam VR notifications (experimental)" /><ui:HelpTip Text="Show notifications in SteamVR through OpenVR. Experimental." /></StackPanel>
           </StackPanel>
         </Border>
 
-        <Expander Header="Advanced" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-          <StackPanel Spacing="6" Margin="0,6,0,0">
+        <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" CornerRadius="10">
+          <Expander.Resources>
+            <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#1c1c22" />
+            <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#2e2e34" />
+            <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#2e2e34" />
+            <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#2e2e34" />
+            <SolidColorBrush x:Key="ExpanderContentBackground" Color="#1c1c22" />
+            <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#2e2e34" />
+          </Expander.Resources>
+          <Expander.Header>
+            <StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Data="{StaticResource IconBuild}" /><TextBlock Text="Advanced" FontWeight="Bold" VerticalAlignment="Center" /></StackPanel>
+          </Expander.Header>
+          <StackPanel Spacing="8" Margin="0,6,0,0">
             <TextBlock Text="Only change these if you know what you're doing." Foreground="{StaticResource RecBrush}" TextWrapping="Wrap" />
-            <TextBlock Text="Log level" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Log level" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Lowest level shown in the console. The log file always gets everything." /></StackPanel>
             <ComboBox x:Name="LogLevelBox" HorizontalAlignment="Left" MinWidth="160" />
-            <TextBlock Text="Beat Saber IP" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Beat Saber IP" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Address of the computer running Beat Saber." /></StackPanel>
             <TextBox x:Name="BeatSaberIpBox" />
-            <TextBlock Text="Beat Saber port" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Beat Saber port" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Port of the Beat Saber mod. Defaults are 6557 (http-status), 2946 (datapuller) and 2947 (beatsaberplus)." /></StackPanel>
             <TextBox x:Name="BeatSaberPortBox" />
-            <TextBlock Text="OBS websocket IP" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="OBS websocket IP" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Address of the computer running OBS. If OBS runs on another computer, renaming and deleting files won't work." /></StackPanel>
             <TextBox x:Name="ObsIpBox" />
-            <TextBlock Text="OBS websocket port" Classes="caption" />
+            <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="OBS websocket port" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Port of the OBS websocket. Default 4455." /></StackPanel>
             <TextBox x:Name="ObsPortBox" />
-            <CheckBox x:Name="DisplayUiCheck" Content="Show this window (applies on next start)" />
+            <StackPanel Orientation="Horizontal" Spacing="2"><CheckBox x:Name="DisplayUiCheck" Content="Show this window (applies on next start)" /><ui:HelpTip Text="When off, BeatRecorder runs in the console only." /></StackPanel>
           </StackPanel>
         </Expander>
       </StackPanel>
     </ScrollViewer>
 
     <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" Margin="0,8,0,0">
-      <Button Grid.Column="0" Classes="subtle" Content="Restart" Click="Restart_Click" />
-      <Button x:Name="WizardButton" Grid.Column="1" Classes="subtle" Content="Setup wizard" Click="Wizard_Click" HorizontalAlignment="Left" />
-      <TextBlock x:Name="SavedText" Grid.Column="2" Classes="muted" VerticalAlignment="Center" HorizontalAlignment="Right" />
-      <Button Grid.Column="3" Classes="accent" Content="Save" Click="Save_Click" />
+      <Button Grid.Column="0" Classes="subtle" Click="Restart_Click"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconRefresh}" /><TextBlock Text="Restart" /></StackPanel></Button>
+      <Button x:Name="WizardButton" Grid.Column="1" Classes="subtle" Click="Wizard_Click" HorizontalAlignment="Left"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconAutoFixHigh}" /><TextBlock Text="Setup wizard" /></StackPanel></Button>
+      <Button Grid.Column="3" Classes="accent" MinWidth="96" Click="Save_Click"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon x:Name="SaveIcon" Data="{StaticResource IconSave}" /><TextBlock x:Name="SaveText" Text="Save" /></StackPanel></Button>
     </Grid>
   </Grid>
 </UserControl>

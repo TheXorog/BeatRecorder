@@ -1,34 +1,35 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:BeatRecorder.UI"
              x:Class="BeatRecorder.UI.GsrOptions">
   <StackPanel Spacing="6">
-    <TextBlock Text="What to record" Classes="caption" />
+    <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="What to record" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="'portal' asks once which window to record and remembers it. You can also enter 'screen' or a monitor name such as DP-1." /></StackPanel>
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
       <ComboBox x:Name="TargetBox" IsEditable="True" HorizontalAlignment="Stretch" />
-      <Button x:Name="PickButton" Grid.Column="1" Classes="accent" Content="Select Beat Saber…" Click="Pick_Click" />
+      <Button x:Name="PickButton" Grid.Column="1" Classes="secondary" Padding="12,0" Content="Select Beat Saber…" Click="Pick_Click" />
     </Grid>
     <TextBlock x:Name="PickResult" Classes="muted" TextWrapping="Wrap" Text="portal asks which window to record, once. Start Beat Saber first and pick its window. Or type a monitor name, screen." />
 
-    <TextBlock Text="Audio" Classes="caption" Margin="0,6,0,0" />
+    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0"><TextBlock Text="Audio" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Audio sources separated by ';'. Each can be default_output, default_input, device:name or app:name. Join sources with '|' to mix them." /></StackPanel>
     <StackPanel x:Name="AudioList" Spacing="2" />
     <TextBox x:Name="AudioBox" PlaceholderText="Manual: sources separated by ; (default_output;app:Beat Saber.exe)" />
 
     <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
       <StackPanel Spacing="4">
-        <TextBlock Text="Frame rate" Classes="caption" />
+        <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Frame rate" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Frames per second. Default 60." /></StackPanel>
         <NumericUpDown x:Name="FpsBox" Minimum="10" Maximum="240" Increment="10" FormatString="0" />
       </StackPanel>
       <StackPanel Grid.Column="1" Spacing="4">
-        <TextBlock Text="Quality" Classes="caption" />
+        <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Quality" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="One of medium, high, very_high or ultra. Higher quality means larger files." /></StackPanel>
         <ComboBox x:Name="QualityBox" HorizontalAlignment="Stretch" IsEditable="True" />
       </StackPanel>
     </Grid>
 
-    <TextBlock Text="Output folder (empty: ~/Videos/BeatRecorder)" Classes="caption" Margin="0,6,0,0" />
+    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0"><TextBlock Text="Output folder (empty: ~/Videos/BeatRecorder)" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Where recordings are saved." /></StackPanel>
     <TextBox x:Name="FolderBox" />
-    <TextBlock Text="Extra options (manual)" Classes="caption" Margin="0,6,0,0" />
+    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0"><TextBlock Text="Extra options (manual)" Classes="caption" VerticalAlignment="Center" /><ui:HelpTip Text="Any other options to pass to gpu-screen-recorder." /></StackPanel>
     <TextBox x:Name="ExtraBox" PlaceholderText="Anything else gpu-screen-recorder takes" />
 
-    <Button Classes="subtle" Content="Refresh lists" Click="Refresh_Click" HorizontalAlignment="Left" Margin="0,6,0,0" />
+    <Button Classes="subtle" Click="Refresh_Click" HorizontalAlignment="Left" Margin="0,6,0,0"><StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center"><PathIcon Data="{StaticResource IconRefresh}" /><TextBlock Text="Refresh lists" /></StackPanel></Button>
   </StackPanel>
 </UserControl>

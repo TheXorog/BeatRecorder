@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -24,6 +25,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         this.InitializeComponent();
+
+        this.TabBar.SizeChanged += (_, _) => this.SelectTab(this.selectedTab);
+        this.SelectTab(0);
     }
 
     internal MainWindow(Program program) : this()
@@ -83,12 +87,56 @@ public partial class MainWindow : Window
         this.Activate();
     }
 
-    private void Tools_Click(object sender, RoutedEventArgs e) => this.SetToolsVisible(!this.Tabs.IsVisible);
+    private static Geometry IconGeometry(string key) => (Geometry)Avalonia.Application.Current.FindResource(key);
+
+    private const double TabsHeight = 380;
+    private const double PageOffset = 60;
+
+    private bool toolsVisible;
+    private int selectedTab;
+
+    private void Tools_Click(object sender, RoutedEventArgs e) => this.SetToolsVisible(!this.toolsVisible);
 
     private void SetToolsVisible(bool visible)
     {
-        this.Tabs.IsVisible = visible;
-        this.ToolsButton.Content = visible ? "Hide history & settings ▴" : "Show history & settings ▾";
+        this.toolsVisible = visible;
+        this.TabsHost.Height = visible ? TabsHeight : 0;
+        this.TabsHost.Margin = visible ? new Thickness(0) : new Thickness(0, 0, 0, -10);
+        this.TabsHost.IsHitTestVisible = visible;
+        this.ToolsText.Text = visible ? "Hide history & settings" : "Show history & settings";
+        this.ToolsIcon.Data = IconGeometry(visible ? "IconExpandLess" : "IconExpandMore");
+    }
+
+    private void HistoryTab_Click(object sender, RoutedEventArgs e) => this.SelectTab(0);
+
+    private void SettingsTab_Click(object sender, RoutedEventArgs e) => this.SelectTab(1);
+
+    /// <summary>
+    /// The pages slide out and in along the direction of travel, the indicator slides under the tab
+    /// </summary>
+    private void SelectTab(int index)
+    {
+        this.selectedTab = index;
+
+        this.HistoryTab.Classes.Set("active", index == 0);
+        this.SettingsTab.Classes.Set("active", index == 1);
+
+        // The indicator is as wide as one tab, so it moves by its own width
+        this.TabIndicator.Width = this.TabBar.Bounds.Width / 2;
+        this.TabIndicator.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse($"translateX({(index == 0 ? 0 : this.TabBar.Bounds.Width / 2).ToString(System.Globalization.CultureInfo.InvariantCulture)}px)");
+
+        this.ShowPage(this.History, 0, index);
+        this.ShowPage(this.Settings, 1, index);
+    }
+
+    private void ShowPage(Control page, int pageIndex, int selected)
+    {
+        var active = pageIndex == selected;
+        var offset = active ? 0 : (pageIndex < selected ? -PageOffset : PageOffset);
+
+        page.Opacity = active ? 1 : 0;
+        page.IsHitTestVisible = active;
+        page.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse($"translateX({offset.ToString(System.Globalization.CultureInfo.InvariantCulture)}px)");
     }
 
     private void Record_Click(object sender, RoutedEventArgs e)
@@ -230,9 +278,11 @@ public partial class MainWindow : Window
                     this.BeatSaberChipText.Text = bsRunning ? "Beat Saber · connected" : "Beat Saber · offline";
 
                     this.RecordButton.IsEnabled = obsRunning;
-                    this.RecordButton.Content = obsRecording ? "Stop" : "Record";
+                    this.RecordText.Text = obsRecording ? "Stop" : "Record";
+                    this.RecordIcon.Data = IconGeometry(obsRecording ? "IconStop" : "IconFiberManualRecord");
                     this.PauseButton.IsEnabled = obsRecording;
-                    this.PauseButton.Content = obsPaused ? "Resume" : "Pause";
+                    this.PauseText.Text = obsPaused ? "Resume" : "Pause";
+                    this.PauseIcon.Data = IconGeometry(obsPaused ? "IconPlayArrow" : "IconPause");
 
                     this.updatingScenes = true;
 
@@ -244,6 +294,7 @@ public partial class MainWindow : Window
 
                     this.SceneBox.SelectedItem = scenes.Contains(currentScene) ? currentScene : null;
                     this.SceneBox.IsEnabled = obsRunning && scenes.Length > 0;
+                    this.SceneBox.IsVisible = !gsr;
                     this.updatingScenes = false;
 
                     this.ProgressText.Text = TimeSpan.FromSeconds(seconds).GetShortHumanReadable(TimeFormat.Minutes);
