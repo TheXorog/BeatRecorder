@@ -168,21 +168,16 @@ public class Program
                 if (this.RunningPrerelease)
                     _logger.LogWarn("You're running a pre-release version of BeatRecorder. If you find any bugs, please report them at https://github.com/TheXorog/BeatRecorder");
 
+                // Newest eligible release by version, not by list order
                 Release repo = null;
 
                 foreach (var rel in releases)
                 {
-                    if (rel.Prerelease && this.RunningPrerelease)
-                    {
-                        repo = rel;
-                        break;
-                    }
+                    if (rel.Prerelease && !this.RunningPrerelease)
+                        continue;
 
-                    if (!rel.Prerelease)
-                    {
+                    if (repo is null || IsNewer(rel.TagName, repo.TagName))
                         repo = rel;
-                        break;
-                    }
                 }
 
                 if (repo is null)
@@ -190,7 +185,7 @@ public class Program
 
                 _logger.LogInfo($"Current latest release is \"{repo.TagName}\". You're currently running: \"{Version}\"");
 
-                if (repo.TagName != Version && !Version.Contains("dev"))
+                if (IsNewer(repo.TagName, Version) && !Version.Contains("dev"))
                 {
                     _logger.LogFatal($"You're running an outdated version of BeatRecorder, please update at https://github.com/TheXorog/BeatRecorder/releases/latest." +
                             $"\n\nWhat changed in the new version:\n\n" +
@@ -210,6 +205,29 @@ public class Program
         _ = Task.Run(this.StartBeatSaber);
 
         await Task.Delay(-1);
+    }
+
+    /// <summary>
+    /// Whether version <paramref name="a"/> is newer than <paramref name="b"/>. A pre-release suffix ranks below the plain version (3.0.0-RC2 &lt; 3.0.0).
+    /// </summary>
+    private static bool IsNewer(string a, string b)
+    {
+        static (System.Version Base, string Suffix) Parse(string v)
+        {
+            var parts = v.Split('-', 2);
+            return (System.Version.TryParse(parts[0], out var ver) ? ver : new System.Version(0, 0), parts.Length > 1 ? parts[1] : null);
+        }
+
+        var (baseA, suffixA) = Parse(a);
+        var (baseB, suffixB) = Parse(b);
+
+        if (baseA != baseB)
+            return baseA > baseB;
+
+        if (suffixA is null || suffixB is null)
+            return suffixA is null && suffixB is not null;
+
+        return string.Compare(suffixA, suffixB, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.CompareOptions.NumericOrdering | System.Globalization.CompareOptions.IgnoreCase) > 0;
     }
 
     // Every start gets a number, so a start that is still retrying notices that settings changed meanwhile
