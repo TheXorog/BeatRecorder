@@ -96,6 +96,7 @@
       <Setter Property="Background" Value="#002e2e34" />
       <Setter Property="CornerRadius" Value="7.5" />
       <Setter Property="Padding" Value="10,5" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
 
     <Style Selector="Button.tools">
